@@ -1,5 +1,7 @@
 # 深度学习顶会论文复现仓库
 
+> 公开仓库：<https://github.com/38260/paper-reproduction-workbench> · 主分支 `main`
+
 一个用于**持续引入、管理、复现**深度学习顶会论文的工作台。第一篇试验论文为 **ZS-HPD（CVPR 2026）**，
 已完成从资料归档、环境配置、代码运行到实验管理与结果可视化的完整闭环。
 
@@ -32,10 +34,26 @@ Repository/
 │   ├── resource_monitor/       GPU/CPU 采样（nvml，回退 nvidia-smi）
 │   └── visualization/          训练曲线（PNG/SVG/PDF）、残差图、误差热力图、局部放大
 ├── web/                        FastAPI 后端 + 原生 JS 工作台（无 CDN 依赖）
-└── .venv-zshpd/                隔离环境（Python 3.13 + torch 2.11 cu128）
+├── requirements.txt            通用依赖（torch 需按 CUDA 版本另装）
+└── .venv-zshpd/                隔离环境（Python 3.13 + torch 2.11 cu128，本地自建，不入库）
 ```
 
 ## 快速开始
+
+### 从 GitHub 克隆（新机器）
+
+```bash
+git clone https://github.com/38260/paper-reproduction-workbench.git
+cd paper-reproduction-workbench
+python -m venv .venv-zshpd
+.venv-zshpd/Scripts/python.exe -m pip install -r requirements.txt          # Windows
+# 再按 CUDA 版本安装 torch / torchvision（本机实测 cu128）：
+.venv-zshpd/Scripts/python.exe -m pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+```
+
+> 仓库内**不含** Kodak24 数据集、像素库缓存、去噪输出图、checkpoint 权重与 `.venv-zshpd`；
+> 数据集按 `papers/ZS-HPD/datasets/README.md` 自行下载，实验目录只保留
+> `state.json` / `config.json` / `*.jsonl` 等结构化结果。
 
 **一键启动**（推荐）：
 
@@ -79,7 +97,7 @@ cd papers/ZS-HPD/upstream
 | 图像对比 | 真实输出的 clean/noisy/denoised + 残差 + 误差热力图 + 局部放大 | 是 |
 | 论文对比 | `paper_results.json` 抄录论文表格，差值程序计算，条件不满足则标「不可比」 | 是 |
 | 报告导出 | Markdown / JSON / CSV；图表导出 PNG/SVG/PDF | 是 |
-| 创新实验 | `[innovation]` 开关 + `[caes]` 收敛感知自适应早停 | CAES 已实现并验证中，见 `papers/ZS-HPD/reports/` |
+| 创新实验 | `[innovation]` 开关 + `[caes]` 收敛感知自适应早停 | CAES 已验证但**未通过有效性判据**（被 `fixed700` 对照证伪），见 `papers/ZS-HPD/reports/innovation3_caes.md` |
 
 ## 新增一篇论文
 
@@ -99,3 +117,4 @@ cd papers/ZS-HPD/upstream
   McMaster18 / SIDD / PolyU / FMD 按 `papers/ZS-HPD/ROADMAP.md` 明确不做，除非创新点验证通过后再做一次 σ=25 外部复核。
 - 论文表 1 与表 7 的 SSIM 自相矛盾，本仓库以表 1 为对比基准（已在 `paper_results.json` 中记录）。
 - 单 seed 复现，未做多 seed 方差统计，因此「差值」只代表一次运行，不能当作显著性结论。
+- 本仓库为公开研究归档；`papers/ZS-HPD/documents/` 内论文原文与补充材料版权归原作者及 CVF 所有，中文译稿与阅读笔记仅供学习研究使用。
