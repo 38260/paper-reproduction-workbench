@@ -8,6 +8,10 @@ CAES 指纹规则（见 innovation3_caes.md）：
   * 老配置没有 [caes] 段 → payload 与旧版完全一致，已有断点不失效；
   * enabled=false 或 mode=observe → 训练轨迹不变，指纹不变；
   * dual / loss_only / image_only → 停止点会变，参数必须进指纹。
+
+SDGS 指纹规则：
+  * 无 [sdgs] 段或 enabled=false → 指纹不变，历史断点全部有效；
+  * enabled=true（像素库被改写）→ 把会改变训练样本的字段纳入指纹。
 """
 
 from __future__ import annotations
@@ -30,6 +34,14 @@ CAES_DEFAULTS: dict[str, Any] = {
     "delta_image": 0.002,
     "val_pairs": 4,
     "reset_on_lr_milestone": True,
+}
+
+# SDGS 默认值（单一来源；sdgs.py 直接复用）。
+SDGS_DEFAULTS: dict[str, Any] = {
+    "enabled": False,
+    "exclude_self": True,
+    "deduplicate": True,
+    "oversample": 4,
 }
 
 DEFAULTS: dict[str, Any] = {
@@ -67,6 +79,7 @@ DEFAULTS: dict[str, Any] = {
         "early_stop_min_delta": 1e-5,
     },
     "caes": CAES_DEFAULTS,
+    "sdgs": SDGS_DEFAULTS,
 }
 
 FINGERPRINT_FIELDS = {
@@ -102,6 +115,9 @@ CAES_FINGERPRINT_FIELDS = (
     "reset_on_lr_milestone",
 )
 CAES_ACTIVE_MODES = ("dual", "loss_only", "image_only")
+
+# SDGS 会改写像素库（训练样本本身），启用时这些字段必须进指纹。
+SDGS_FINGERPRINT_FIELDS = ("exclude_self", "deduplicate", "oversample")
 
 
 def _deep_merge(base: dict, override: dict) -> dict:
@@ -141,6 +157,13 @@ def training_fingerprint(cfg: dict) -> str:
     if caes.get("enabled") and mode in CAES_ACTIVE_MODES:
         payload["caes"] = {
             k: caes.get(k, CAES_DEFAULTS.get(k)) for k in CAES_FINGERPRINT_FIELDS
+        }
+
+    # 条件性追加 SDGS：enabled=false 时 payload 与历史配置逐字节一致。
+    sdgs = cfg.get("sdgs") or {}
+    if sdgs.get("enabled"):
+        payload["sdgs"] = {
+            k: sdgs.get(k, SDGS_DEFAULTS.get(k)) for k in SDGS_FINGERPRINT_FIELDS
         }
 
     blob = json.dumps(payload, sort_keys=True, ensure_ascii=False)

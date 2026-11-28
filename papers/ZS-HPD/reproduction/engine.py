@@ -194,8 +194,22 @@ class ExperimentRunner:
         return self.cache_dir / f"bank_img{idx:03d}_{Path(name).stem}.pt"
 
     def _prepare_bank(self, noisy: torch.Tensor, idx: int, name: str) -> torch.Tensor:
-        """构建/加载像素库。用 fork_rng 隔离随机数，保证不干扰训练用的 RNG 流。"""
+        """构建/加载像素库。用 fork_rng 隔离随机数，保证不干扰训练用的 RNG 流。
+
+        SDGS 最小改进：在官方 topk **之前**按坐标去重（独立模块 build_dedup_bank），
+        一次调用直接得到 M 个互异坐标，无需扩大 R、无需重试。
+        sdgs.enabled=false 时仍调用官方 build_random_blank，params 与旧版逐字节一致，
+        历史实验的像素库缓存与断点全部保持有效。
+        """
+        from sdgs import build_dedup_bank  # 局部导入，避免无 SDGS 时引入额外耦合
+
         tr = self.cfg["training"]
+        sdgs = self.cfg.get("sdgs") or {}
+        sdgs_on = bool(sdgs.get("enabled", False))
+        sdgs_mode = "off" if not sdgs_on else (
+            "dedup_self" if sdgs.get("exclude_self", True) else "dedup"
+        )
+
         params = {
             "patch_size": tr["patch_size"],
             "M": self._m_effective,
@@ -204,6 +218,13 @@ class ExperimentRunner:
             "similarity_metric": tr["similarity_metric"],
             "sigma": self._sigma_effective,
         }
+        # 只有启用 SDGS 才追加标记，保证历史实验的缓存 key 不变。
+        # sdgs_impl 隔离不同实现版本的像素库缓存（v2 = topk 前按坐标去重）。
+        if sdgs_on:
+            params["final_M"] = self._m_effective
+            params["sdgs_mode"] = sdgs_mode
+            params["sdgs_impl"] = "pre_topk_v2"
+
         path = self._bank_path(idx, name)
         if path.exists():
             try:
@@ -216,19 +237,62 @@ class ExperimentRunner:
 
         t0 = time.time()
         devices = [self.device.index or 0] if self.device.type == "cuda" else []
+        seed = int(self.cfg["experiment"]["seed"]) + 7717 * (idx + 1)
+        before = after = None
+        request_R = self._m_effective
+
+        # SDGS v2：在 topk 之前按坐标去重，一次调用即可得到 M 个互异坐标。
+        # 实测（tools/diagnose_sdgs_candidates.py）1024 候选中每锚点互异坐标数最少 211，
+        # insufficient_ratio 应为 0；若仍 > 0 则 fail-fast，不静默用重复坐标补齐。
         with torch.random.fork_rng(devices=devices):
-            torch.manual_seed(int(self.cfg["experiment"]["seed"]) + 7717 * (idx + 1))
+            torch.manual_seed(seed)
             if self.device.type == "cuda":
-                torch.cuda.manual_seed_all(int(self.cfg["experiment"]["seed"]) + 7717 * (idx + 1))
-            coords = up_tools.build_random_blank(
-                noisy,
-                patch_size=params["patch_size"],
-                M=params["M"],
-                num_random_candidates_per_anchor=params["num_random_candidates_per_anchor"],
-                similarity_metric=params["similarity_metric"],
-                anchor_processing_batch_size=params["anchor_processing_batch_size"],
-                sigma=params["sigma"],
-                device=noisy.device,
+                torch.cuda.manual_seed_all(seed)
+            if not sdgs_on:
+                coords = up_tools.build_random_blank(
+                    noisy,
+                    patch_size=params["patch_size"],
+                    M=self._m_effective,
+                    num_random_candidates_per_anchor=params["num_random_candidates_per_anchor"],
+                    similarity_metric=params["similarity_metric"],
+                    anchor_processing_batch_size=params["anchor_processing_batch_size"],
+                    sigma=params["sigma"],
+                    device=noisy.device,
+                )
+            else:
+                coords, before, after = build_dedup_bank(
+                    noisy,
+                    M=self._m_effective,
+                    patch_size=params["patch_size"],
+                    num_random_candidates_per_anchor=params["num_random_candidates_per_anchor"],
+                    similarity_metric=params["similarity_metric"],
+                    anchor_processing_batch_size=params["anchor_processing_batch_size"],
+                    sigma=params["sigma"],
+                    exclude_self=bool(sdgs.get("exclude_self", True)),
+                    deduplicate=bool(sdgs.get("deduplicate", True)),
+                    device=noisy.device,
+                )
+                request_R = after["request_R"]
+                if after["insufficient_ratio"] > 0:
+                    raise RuntimeError(
+                        f"SDGS topk 前去重后仍有 {after['insufficient_ratio']*100:.2f}% 锚点 "
+                        f"凑不满 {self._m_effective} 个互异坐标（不静默补齐）"
+                    )
+
+        if sdgs_on:
+            append_jsonl(self.exp_dir / "bank_stats.jsonl", {
+                "ts": _now(), "img": name, "idx": idx, "sdgs_mode": sdgs_mode,
+                "sdgs_impl": "pre_topk_v2", "request_R": request_R,
+                "final_M": self._m_effective,
+                "retries": 0, "oversample_used": 1,
+                "before": before, "after": after,
+            })
+            self.stream(
+                "bank",
+                f"SDGS[{sdgs_mode}] {name}: 重复率 {before['dup_rate']*100:.2f}% → "
+                f"{after['dup_rate']*100:.2f}%, P_same {before['p_same']*100:.2f}% → "
+                f"{after['p_same']*100:.2f}%, 有效候选 {after['eff_unique']:.2f}/{self._m_effective}, "
+                f"候选池 {request_R} 个，topk 前去重，无需重试",
             )
         torch.save({"params": params, "config_hash": self.cfg_hash, "coords": coords}, path)
         self.bank_build_s = time.time() - t0

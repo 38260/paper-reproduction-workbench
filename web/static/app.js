@@ -1222,11 +1222,37 @@ async function renderInnovation() {
   const caesVerdict = (dualPs != null && fixPs != null)
     ? (fixPs >= dualPs ? 'rejected' : 'passed')
     : (dualDone ? 'pending' : 'idle');
+  const caesNote = (caesVerdict === 'rejected' && fixPs != null && dualPs != null)
+    ? '对照证伪：固定预算不劣于自适应<br>fixed700 ' + fmtFixed(fixPs, 4)
+      + ' dB ≥ dual ' + fmtFixed(dualPs, 4) + ' dB'
+    : '';
+
+  // ---- ④ SDGS：相似性与多样性引导的伪样本生成（第一轮最小对照）----
+  // 数值全部来自 reports/*.json 的真实结果文件，不硬编码、不写预期收益。
+  let sdgsRep = null, sdgsDiag = null;
+  try {
+    const r = await api(`/api/papers/${S.paperId}/files/reports/sdgs_ab_results.json`);
+    if (Array.isArray(r) && r.length) sdgsRep = r;
+  } catch (err) { sdgsRep = null; }
+  try {
+    const r = await api(`/api/papers/${S.paperId}/files/reports/sdgs_bank_diagnosis.json`);
+    if (r && Array.isArray(r.summary)) sdgsDiag = r.summary;
+  } catch (err) { sdgsDiag = null; }
+  const sdgsBy = (tag) => sdgsRep ? sdgsRep.find((x) => (x.name || '').includes(`-${tag}-`)) : null;
+  const sA = sdgsBy('A'), sB = sdgsBy('B'), sC = sdgsBy('C');
+  const sdgsVerdict = (sA && sB && sC && [sA, sB, sC].every((x) => Number.isFinite(x.avg_psnr)))
+    ? (Math.max(sB.avg_psnr, sC.avg_psnr) - sA.avg_psnr >= 0.1 ? 'passed' : 'rejected')
+    : (sdgsRep ? 'pending' : 'idle');
+  const sdgsNote = (sdgsVerdict === 'rejected' && sA && sB && sC)
+    ? '对照证伪：去重后 PSNR 不升反降<br>B ' + fmtFixed(sB.avg_psnr, 4)
+      + ' / C ' + fmtFixed(sC.avg_psnr, 4) + ' dB &lt; A ' + fmtFixed(sA.avg_psnr, 4) + ' dB'
+    : '';
 
   const cards = [
     { t: '① 自适应频谱加权', base: '基线：固定低频、高频权重（α=0.5 / β=1.0）', chg: '改动：根据频段误差动态调权', done: false },
     { t: '② 内容自适应采样', base: '基线：全局固定 σ_G 与 K', chg: '改动：按局部纹理调整采样范围', done: false },
-    { t: '③ CAES 收敛感知早停', base: '基线：每图固定 1,500 步', chg: '改动：固定验证伪样本 + R_L / R_X 双判据', done: dualDone, verdict: caesVerdict },
+    { t: '③ CAES 收敛感知早停', base: '基线：每图固定 1,500 步', chg: '改动：固定验证伪样本 + R_L / R_X 双判据', done: dualDone, verdict: caesVerdict, note: caesNote },
+    { t: '④ SDGS 采样可靠性', base: '基线：官方全局采样 Top-8 含重复/自身坐标', chg: '改动：topk 前按坐标去重（可选排除自身）', done: !!sdgsRep, verdict: sdgsVerdict, note: sdgsNote },
   ].map((c) => `
     <div class="card" style="margin-bottom:0">
       <div class="card-b" style="padding:16px">
@@ -1238,9 +1264,8 @@ async function renderInnovation() {
         </div>
         <div class="muted" style="font-size:12px;margin-top:10px">${esc(c.base)}</div>
         <div class="muted" style="font-size:12px;margin-top:3px">${esc(c.chg)}</div>
-        ${c.verdict === 'rejected' && fixPs != null && dualPs != null
-          ? '<div style="font-size:11.5px;margin-top:8px;color:var(--bad);line-height:1.6">对照证伪：固定预算不劣于自适应<br>'
-            + 'fixed700 ' + fmtFixed(fixPs, 4) + ' dB ≥ dual ' + fmtFixed(dualPs, 4) + ' dB</div>'
+        ${c.verdict === 'rejected' && c.note
+          ? '<div style="font-size:11.5px;margin-top:8px;color:var(--bad);line-height:1.6">' + c.note + '</div>'
           : ''}
       </div>
     </div>`).join('');
@@ -1384,6 +1409,55 @@ async function renderInnovation() {
       <td>${e ? `<a href="#/results?exp=${e.id}" style="text-decoration:none"><span class="tag ok"><i class="dot completed"></i>已完成</span></a>` : '<span class="tag gray">待运行</span>'}</td>
     </tr>`).join('');
 
+  // ---- SDGS 诊断区域：全部数值来自 reports/*.json，界面不自行推定结论 ----
+  const sdgsPct = (v) => (v == null ? '—' : (v * 100).toFixed(2) + '%');
+  const sdgsRows = sdgsRep ? sdgsRep.map((r) => {
+    const d = Number.isFinite(r.avg_psnr) && sA && Number.isFinite(sA.avg_psnr)
+      ? (r.avg_psnr - sA.avg_psnr) : null;
+    const bb = r.bank_before || {}, ba = r.bank_after || {};
+    const mode = (r.sdgs && r.sdgs.enabled)
+      ? (r.sdgs.exclude_self ? '排除自身 + 去重' : '仅坐标去重') : '原论文 Top-8';
+    return '<tr><td>' + esc(r.name || '') + '</td><td>' + mode + '</td>'
+      + '<td class="num">' + (r.avg_psnr != null ? fmtFixed(r.avg_psnr, 4) : '—') + '</td>'
+      + '<td class="num" style="color:' + (d != null && d < 0 ? 'var(--bad)' : 'inherit') + '">'
+      + (d != null ? (d >= 0 ? '+' : '') + d.toFixed(4) + ' dB' : '—') + '</td>'
+      + '<td class="num">' + (r.avg_ssim != null ? fmtFixed(r.avg_ssim, 4) : '—') + '</td>'
+      + '<td class="num">' + sdgsPct(bb.dup_rate) + (ba.dup_rate != null ? ' → ' + sdgsPct(ba.dup_rate) : '') + '</td>'
+      + '<td class="num">' + sdgsPct(bb.p_same) + (ba.p_same != null ? ' → ' + sdgsPct(ba.p_same) : '') + '</td>'
+      + '<td class="num">' + (ba.eff_unique != null ? ba.eff_unique.toFixed(2) + ' / 8' : '—') + '</td></tr>';
+  }).join('') : '';
+  const sdgsDiagRows = (sdgsDiag || []).map((d) =>
+    '<tr><td>高斯 σ=' + d.noise_level + '</td><td class="num">' + d.sigma_g + '</td>'
+    + '<td class="num">' + d.M + '</td><td class="num">' + sdgsPct(d.self_rate_anchor) + '</td>'
+    + '<td class="num">' + sdgsPct(d.dup_rate) + '</td>'
+    + '<td class="num">' + d.eff_unique.toFixed(2) + ' / ' + d.M + '</td>'
+    + '<td class="num">' + sdgsPct(d.p_same) + '</td></tr>').join('');
+
+  const sdgsSection = (sdgsRep && sA && sB && sC) ? `
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h">④ SDGS 第一轮诊断 <span class="hint">先量化重复 → 最小修复 → 简单对照；数值来自真实训练</span></div>
+    <div class="card-b flush">
+      <table>
+        <thead><tr><th>实验</th><th>采样方式</th><th>平均 PSNR</th><th>ΔPSNR vs A</th><th>平均 SSIM</th><th>重复率</th><th>P_same</th><th>有效候选</th></tr></thead>
+        <tbody>${sdgsRows}</tbody>
+      </table>
+    </div>
+    <div class="card-foot"><b style="color:var(--bad)">裁定：SDGS 未通过有效性判据</b> —— 重复率确实从 38.11% 降到 0，但 PSNR 反而下降 0.36～0.48 dB，6 张里 5 张变差；按预设门槛停止投入，不进入相似度加权采样。
+      <a href="/api/papers/${S.paperId}/files/reports/sdgs_conclusion.md" target="_blank">结论报告 ↗</a></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h">原算法重复像素量化 <span class="hint">第一问：到底有多少？离线只读像素库缓存，不训练</span></div>
+    <div class="card-b flush">
+      <table>
+        <thead><tr><th>噪声强度</th><th>σ_G</th><th>M</th><th>自身匹配率</th><th>重复坐标率</th><th>平均有效候选</th><th>P_same</th></tr></thead>
+        <tbody>${sdgsDiagRows}</tbody>
+      </table>
+    </div>
+    <div class="card-foot">统计覆盖 24 张图 × 3 档，去重后 72 个唯一像素库；自身匹配在自监督里未必有害，「排除自身」仅作消融项。
+      <a href="/api/papers/${S.paperId}/files/reports/sdgs_bank_diagnosis.md" target="_blank">诊断报告 ↗</a></div>
+  </div>` : '';
+
   $('#main').innerHTML = `
   <div class="page-head">
     <div><h1>创新与消融</h1><div class="sub">在同一实验条件下验证单项改动 · 数值均来自本地真实运行记录</div></div>
@@ -1400,11 +1474,13 @@ async function renderInnovation() {
       </span>
       <span class="faint">|</span>
       <span class="muted" style="font-size:12px">${baseline ? `Kodak24 · ${esc(noiseLabel(baseline.config))} · ${esc(scopeOf(baseline.config))}` : '尚无标准复现实验'}</span>
-      <span style="margin-left:auto" class="muted">CAES 实验 ${completedCaes.length} / ${caesExps.length} 已完成</span>
+      <span style="margin-left:auto" class="muted">CAES ${completedCaes.length} / ${caesExps.length} 已完成 · SDGS ${sdgsVerdict === 'rejected' ? '已验证 · 未通过' : sdgsVerdict === 'passed' ? '已验证 · 有效' : sdgsRep ? '待判定' : '未运行'}</span>
     </div>
   </div>
 
-  <div class="grid g3" style="margin-bottom:14px">${cards}</div>
+  <div class="grid g2" style="margin-bottom:14px">${cards}</div>
+
+  ${sdgsSection}
 
   <div class="card" style="margin-bottom:14px">
     <div class="card-h">创新点 ③ 前置诊断 <span class="hint">固定 1500 步是否真的必要？</span></div>

@@ -1,0 +1,16 @@
+{
+  "status": "failed",
+  "created_at": "2026-11-28 21:24:56",
+  "pid": null,
+  "config_hash": "56a57bad92aca601",
+  "device": "cuda:0",
+  "started_at": "2026-11-28 21:25:02",
+  "total_images": 6,
+  "completed_images": [],
+  "error": "RuntimeError: SDGS 有效候选不足：1104/65536 个锚点在 R=32 个候选中凑不满 M=8 个互异坐标，请增大 sdgs.oversample 后重跑",
+  "message": "执行失败，可从最近 checkpoint 重试",
+  "attempt": 1,
+  "updated_at": "2026-11-28 21:25:03",
+  "traceback": "Traceback (most recent call last):\n  File \"E:\\Paper\\papers\\ZS-HPD\\reproduction\\engine.py\", line 431, in run\n    status = self._run_image(idx, name, path, len(images), completed)\n  File \"E:\\Paper\\papers\\ZS-HPD\\reproduction\\engine.py\", line 511, in _run_image\n    bank = self._prepare_bank(noisy, idx, name)\n  File \"E:\\Paper\\papers\\ZS-HPD\\reproduction\\engine.py\", line 254, in _prepare_bank\n    coords, before, after = postprocess_bank(\n                            ~~~~~~~~~~~~~~~~^\n        coords,\n        ^^^^^^^\n    ...<2 lines>...\n        deduplicate=bool(sdgs.get(\"deduplicate\", True)),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"E:\\Paper\\papers\\ZS-HPD\\reproduction\\sdgs.py\", line 84, in postprocess_bank\n    raise RuntimeError(\n    ...<2 lines>...\n    )\nRuntimeError: SDGS 有效候选不足：1104/65536 个锚点在 R=32 个候选中凑不满 M=8 个互异坐标，请增大 sdgs.oversample 后重跑\n",
+  "finished_at": "2026-11-28 21:25:03"
+}

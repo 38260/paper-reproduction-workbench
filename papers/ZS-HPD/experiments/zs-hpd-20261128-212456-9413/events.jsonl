@@ -1,0 +1,2 @@
+{"ts": "2026-11-28 21:25:02", "type": "start", "message": "实验启动，共 6 张图片，设备 cuda:0"}
+{"ts": "2026-11-28 21:25:03", "type": "failed", "message": "RuntimeError: SDGS 有效候选不足：1104/65536 个锚点在 R=32 个候选中凑不满 M=8 个互异坐标，请增大 sdgs.oversample 后重跑"}

@@ -1,0 +1,123 @@
+[
+  {
+    "id": "zs-hpd-20261128-212123-77c3",
+    "name": "sdgs-A-baseline-s25-6img",
+    "status": "completed",
+    "error": null,
+    "sdgs": {
+      "enabled": false,
+      "exclude_self": false,
+      "deduplicate": true,
+      "oversample": 4
+    },
+    "avg_psnr": 29.7912,
+    "avg_ssim": 0.8431,
+    "total_time_s": 198.3,
+    "per_image_psnr": [
+      27.5218,
+      31.2468,
+      31.787,
+      33.6504,
+      27.1224,
+      27.4188
+    ],
+    "per_image_ssim": [
+      0.8264,
+      0.8081,
+      0.8638,
+      0.8592,
+      0.8749,
+      0.8263
+    ],
+    "bank_before": null,
+    "bank_after": null
+  },
+  {
+    "id": "zs-hpd-20261128-215016-e82c",
+    "name": "sdgs-B-dedup-s25-6img",
+    "status": "completed",
+    "error": null,
+    "sdgs": {
+      "enabled": true,
+      "exclude_self": false,
+      "deduplicate": true,
+      "oversample": 4
+    },
+    "avg_psnr": 29.4307,
+    "avg_ssim": 0.8315,
+    "total_time_s": 187.7,
+    "per_image_psnr": [
+      26.9611,
+      31.0045,
+      31.5664,
+      33.7559,
+      26.4162,
+      26.8803
+    ],
+    "per_image_ssim": [
+      0.7991,
+      0.8012,
+      0.8638,
+      0.8648,
+      0.8606,
+      0.7997
+    ],
+    "bank_before": {
+      "dup_rate": 0.38112449645996094,
+      "p_same": 0.16792851438124975,
+      "eff_unique": 4.9510040283203125,
+      "self_rate_anchor": 0.8074417114257812
+    },
+    "bank_after": {
+      "dup_rate": 0.0,
+      "p_same": 0.0,
+      "eff_unique": 8.0,
+      "self_rate_anchor": 0.8074417114257812,
+      "insufficient_ratio": 0.0
+    }
+  },
+  {
+    "id": "zs-hpd-20261128-215338-8633",
+    "name": "sdgs-C-dedup-self-s25-6img",
+    "status": "completed",
+    "error": null,
+    "sdgs": {
+      "enabled": true,
+      "exclude_self": true,
+      "deduplicate": true,
+      "oversample": 4
+    },
+    "avg_psnr": 29.314,
+    "avg_ssim": 0.8258,
+    "total_time_s": 185.2,
+    "per_image_psnr": [
+      26.7846,
+      30.9964,
+      31.4954,
+      33.7314,
+      26.1262,
+      26.7498
+    ],
+    "per_image_ssim": [
+      0.7887,
+      0.7997,
+      0.8595,
+      0.8644,
+      0.8517,
+      0.7906
+    ],
+    "bank_before": {
+      "dup_rate": 0.38112449645996094,
+      "p_same": 0.16792851438124975,
+      "eff_unique": 4.9510040283203125,
+      "self_rate_anchor": 0.8074417114257812
+    },
+    "bank_after": {
+      "dup_rate": 0.0,
+      "p_same": 0.0,
+      "eff_unique": 8.0,
+      "self_rate_anchor": 0.0,
+      "insufficient_ratio": 0.0
+    }
+  }
+]

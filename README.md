@@ -96,7 +96,17 @@ cd papers/ZS-HPD/upstream
 | 图像对比 | 真实输出的 clean/noisy/denoised + 残差 + 误差热力图 + 局部放大 | 是 |
 | 论文对比 | `paper_results.json` 抄录论文表格，差值程序计算，条件不满足则标「不可比」 | 是 |
 | 报告导出 | Markdown / JSON / CSV；图表导出 PNG/SVG/PDF | 是 |
-| 创新实验 | `[innovation]` 开关 + `[caes]` 收敛感知自适应早停 | CAES 已验证但**未通过有效性判据**（被 `fixed700` 对照证伪），见 `papers/ZS-HPD/reports/innovation3_caes.md` |
+| 创新实验 | `[innovation]` / `[caes]` / `[sdgs]` 独立开关，改动全部纳入训练指纹 | CAES 与 SDGS 均已验证但**未通过有效性判据**，见下方结论表 |
+
+## 创新点验证结论（真实结果，非预期收益）
+
+| 创新点 | 状态 | 关键证据 |
+|---|---|---|
+| ③ CAES 收敛感知自适应早停 | 已验证 · 未通过 | 固定 700 步对照更简单且 PSNR 不低于自适应主方案，见 `papers/ZS-HPD/reports/innovation3_caes.md` |
+| ④ SDGS 相似性与多样性引导采样 | 已验证 · 未通过 | 重复率 38.11% → 0%，但 PSNR 由 29.7912 降到 29.4307 / 29.3140 dB，见 `papers/ZS-HPD/reports/sdgs_conclusion.md` |
+
+两者均为**负面结果**，已如实归档；工作台「创新与消融」页的裁定由真实结果文件数据驱动，不写死结论。
+SDGS 第一轮按「源码诊断 → 量化 → 最小修复 → 简单对照」推进，未进入相似度加权采样与空间多样性。
 
 ## 新增一篇论文
 

@@ -1,0 +1,2 @@
+{"ts": 1795872302.0582078, "cpu_percent": 0.0, "ram_used_mb": 27266.484375, "ram_total_mb": 32213.4765625, "gpu": {"index": 0, "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU", "util_percent": 10.0, "mem_used_mb": 1267.39453125, "mem_total_mb": 12227.0, "temp_c": 71, "power_w": 29.344}}
+{"ts": 1795872303.1508813, "cpu_percent": 35.0, "ram_used_mb": 27785.78515625, "ram_total_mb": 32213.4765625, "gpu": {"index": 0, "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU", "util_percent": 26.0, "mem_used_mb": 1401.39453125, "mem_total_mb": 12227.0, "temp_c": 74, "power_w": 65.953}}
