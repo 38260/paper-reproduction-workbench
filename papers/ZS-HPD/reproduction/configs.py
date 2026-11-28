@@ -1,0 +1,163 @@
+"""ZS-HPD 复现配置：加载、补默认值、指纹计算。
+
+配置用 TOML（Python 3.11+ 标准库 tomllib 解析，不引入额外依赖）。
+`training_fingerprint()` 只把「影响训练数值结果」的字段纳入指纹，
+这样修改日志间隔、checkpoint 间隔不会导致旧断点失效。
+
+CAES 指纹规则（见 innovation3_caes.md）：
+  * 老配置没有 [caes] 段 → payload 与旧版完全一致，已有断点不失效；
+  * enabled=false 或 mode=observe → 训练轨迹不变，指纹不变；
+  * dual / loss_only / image_only → 停止点会变，参数必须进指纹。
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import tomllib
+from copy import deepcopy
+from pathlib import Path
+from typing import Any
+
+# CAES 默认值（单一来源；caes.py 直接复用，避免两处漂移）。
+CAES_DEFAULTS: dict[str, Any] = {
+    "enabled": False,
+    "mode": "dual",
+    "check_interval": 50,
+    "t_min": 300,
+    "patience": 3,
+    "delta_loss": 0.02,
+    "delta_image": 0.002,
+    "val_pairs": 4,
+    "reset_on_lr_milestone": True,
+}
+
+DEFAULTS: dict[str, Any] = {
+    "paper": {"id": "ZS-HPD"},
+    "experiment": {"name": "unnamed", "mode": "quick", "purpose": "", "seed": 1234},
+    "dataset": {"name": "kodak24", "path": "", "images": [], "crop": 256, "max_images": 0},
+    "noise": {"type": "gaussian", "level": 25},
+    "training": {
+        "max_epoch": 1500,
+        "lr": 0.001,
+        "optimizer": "adamw",
+        "patch_size": 9,
+        "M": 8,
+        "sigma_g": 15,
+        "num_random_candidates_per_anchor": 1024,
+        "anchor_processing_batch_size": 2048,
+        "similarity_metric": "l1",
+        "scheduler_milestones": [500, 1000],
+        "scheduler_gamma": 0.5,
+        "auto_override_by_noise": True,
+        "log_interval": 25,
+        # 诊断用：每 N 步用干净参考算一次 PSNR 并记进 metrics。
+        # 仅用于「是否存在冗余迭代」的分析；合成噪声才有干净图，推理时不可用，
+        # 因此绝不参与早停决策，也不进训练指纹。
+        "probe_psnr_interval": 0,
+    },
+    "loss": {"type": "spectral", "alpha": 0.5, "beta": 1.0, "radius_ratio": 0.2, "mask": "soft"},
+    "device": {"type": "auto", "index": 0},
+    "checkpoint": {"interval": 100, "keep_last": 3},
+    "innovation": {
+        "spectral_weight": "paper",
+        "global_sampling": "paper",
+        "early_stop": False,
+        "early_stop_patience": 400,
+        "early_stop_min_delta": 1e-5,
+    },
+    "caes": CAES_DEFAULTS,
+}
+
+FINGERPRINT_FIELDS = {
+    "experiment": ["seed"],
+    "dataset": ["name", "crop", "images", "max_images"],
+    "noise": ["type", "level"],
+    "training": [
+        "max_epoch",
+        "lr",
+        "optimizer",
+        "patch_size",
+        "M",
+        "sigma_g",
+        "num_random_candidates_per_anchor",
+        "similarity_metric",
+        "scheduler_milestones",
+        "scheduler_gamma",
+        "auto_override_by_noise",
+    ],
+    "loss": ["type", "alpha", "beta", "radius_ratio", "mask"],
+    "innovation": ["spectral_weight", "global_sampling", "early_stop"],
+}
+
+# 只有会改变停止点的 CAES 参数才进指纹；enabled 由「是否写入 payload」隐含表达。
+CAES_FINGERPRINT_FIELDS = (
+    "mode",
+    "check_interval",
+    "t_min",
+    "patience",
+    "delta_loss",
+    "delta_image",
+    "val_pairs",
+    "reset_on_lr_milestone",
+)
+CAES_ACTIVE_MODES = ("dual", "loss_only", "image_only")
+
+
+def _deep_merge(base: dict, override: dict) -> dict:
+    out = deepcopy(base)
+    for k, v in override.items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k] = _deep_merge(out[k], v)
+        else:
+            out[k] = v
+    return out
+
+
+def load_config(path: str | Path) -> dict:
+    path = Path(path)
+    with open(path, "rb") as f:
+        raw = tomllib.load(f)
+    cfg = _deep_merge(DEFAULTS, raw)
+    cfg["_source"] = str(path.resolve())
+    return cfg
+
+
+# 指纹字段的兼容默认值：老配置快照里没有这些键时按此取值，
+# 保证「新增指纹字段」不会让已有实验的断点全部失效。
+FINGERPRINT_DEFAULTS = {("loss", "type"): "spectral"}
+
+
+def training_fingerprint(cfg: dict) -> str:
+    payload = {}
+    for sec, keys in FINGERPRINT_FIELDS.items():
+        section = cfg.get(sec) or {}
+        payload[sec] = {k: section.get(k, FINGERPRINT_DEFAULTS.get((sec, k))) for k in keys}
+
+    # 条件性追加 CAES：保证历史配置（无 caes 段 / enabled=false / observe）
+    # 算出的 hash 与改动前逐字节一致，否则所有已有断点会被判定为「配置变更」。
+    caes = cfg.get("caes") or {}
+    mode = caes.get("mode", CAES_DEFAULTS["mode"])
+    if caes.get("enabled") and mode in CAES_ACTIVE_MODES:
+        payload["caes"] = {
+            k: caes.get(k, CAES_DEFAULTS.get(k)) for k in CAES_FINGERPRINT_FIELDS
+        }
+
+    blob = json.dumps(payload, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
+
+
+def resolved_params(cfg: dict) -> dict:
+    """把官方代码里写死的、按噪声强度覆盖 sigma/M 的规则显式展开，便于 UI 展示。"""
+    t = cfg["training"]
+    noise = cfg["noise"]
+    sigma, M = t["sigma_g"], t["M"]
+    source = "config"
+    if t["auto_override_by_noise"] and noise["type"] == "gaussian":
+        if noise["level"] > 25:
+            sigma, M, source = 15, 8, "upstream_rule(level>25)"
+        elif noise["level"] == 25:
+            sigma, M, source = 10, 8, "upstream_rule(level==25)"
+        else:
+            sigma, M, source = 8, 4, "upstream_rule(level<25)"
+    return {"sigma_g_effective": sigma, "M_effective": M, "override_source": source}

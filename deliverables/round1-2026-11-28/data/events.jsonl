@@ -1,0 +1,7 @@
+{"ts": "2026-11-28 15:42:34", "type": "start", "message": "实验启动，共 24 张图片，设备 cuda:0"}
+{"ts": "2026-11-28 15:44:30", "type": "start", "message": "实验启动，共 24 张图片，设备 cuda:0"}
+{"ts": "2026-11-28 15:44:30", "type": "resume", "message": "断点恢复：ckpt_img001_step01200.pt @ step 1200"}
+{"ts": "2026-11-28 15:45:03", "type": "failed", "message": "PermissionError: [WinError 5] 拒绝访问。: 'E:\\\\Paper\\\\papers\\\\ZS-HPD\\\\experiments\\\\zs-hpd-20261128-154227-120c\\\\state.json.unswijf1.tmp' -> 'E:\\\\Paper\\\\papers\\\\ZS-HPD\\\\experiments\\\\zs-hpd-20261128-154227-120c\\\\state.json'"}
+{"ts": "2026-11-28 15:45:59", "type": "start", "message": "实验启动，共 24 张图片，设备 cuda:0"}
+{"ts": "2026-11-28 15:45:59", "type": "resume", "message": "断点恢复：ckpt_img002_step01300.pt @ step 1300"}
+{"ts": "2026-11-28 15:57:46", "type": "completed", "message": "实验完成，平均 PSNR 29.7787 dB"}

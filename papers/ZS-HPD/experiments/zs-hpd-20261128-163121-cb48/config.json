@@ -1,0 +1,59 @@
+{
+  "experiment": {
+    "mode": "standard",
+    "name": "kodak24-poisson-l50-full",
+    "purpose": "论文 Table 2 Kodak24 泊松 λ=50 标准复现",
+    "seed": 1234
+  },
+  "dataset": {
+    "name": "kodak24",
+    "path": "datasets/kodak24",
+    "images": [],
+    "crop": 256,
+    "max_images": 0
+  },
+  "noise": {
+    "type": "poisson",
+    "level": 50
+  },
+  "training": {
+    "max_epoch": 1500,
+    "lr": 0.001,
+    "optimizer": "adamw",
+    "patch_size": 9,
+    "M": 8,
+    "sigma_g": 15,
+    "num_random_candidates_per_anchor": 1024,
+    "anchor_processing_batch_size": 2048,
+    "similarity_metric": "l1",
+    "scheduler_milestones": [
+      500,
+      1000
+    ],
+    "scheduler_gamma": 0.5,
+    "auto_override_by_noise": true,
+    "log_interval": 25
+  },
+  "loss": {
+    "alpha": 0.5,
+    "beta": 1.0,
+    "radius_ratio": 0.2,
+    "mask": "soft"
+  },
+  "device": {
+    "type": "auto",
+    "index": 0
+  },
+  "checkpoint": {
+    "interval": 100,
+    "keep_last": 3
+  },
+  "innovation": {
+    "spectral_weight": "paper",
+    "global_sampling": "paper",
+    "early_stop": false
+  },
+  "paper": {
+    "id": "ZS-HPD"
+  }
+}

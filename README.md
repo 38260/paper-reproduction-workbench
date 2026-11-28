@@ -1,0 +1,101 @@
+# 深度学习顶会论文复现仓库
+
+一个用于**持续引入、管理、复现**深度学习顶会论文的工作台。第一篇试验论文为 **ZS-HPD（CVPR 2026）**，
+已完成从资料归档、环境配置、代码运行到实验管理与结果可视化的完整闭环。
+
+## 设计原则
+
+1. **一篇论文一个独立文件夹**，资料、代码、配置、数据、实验、断点互不干扰。
+2. **复用通用能力**：实验管理、任务调度、断点恢复、资源监控、可视化都放在 `platform/`，与具体论文无关。
+3. **官方代码只读归档**：`papers/<ID>/upstream/` 保持官方原始文件与 commit，随时可 diff；改造只发生在 `reproduction/`。
+4. **只做真实闭环**：没有跑通的实验不写进结论，没有测量到的数字不填进图表，快速验证结果不得冒充复现结果。
+5. **面向 8GB 显存**：默认配置在 12GB 卡上实测可跑，8GB 只需调小 `anchor_processing_batch_size`。
+
+## 目录
+
+```
+Repository/
+├── papers/
+│   └── ZS-HPD/                 第一篇论文（完整闭环）
+│       ├── paper.yaml          元数据：链接、上游 commit、配置模板、状态
+│       ├── documents/          原文 / 中文译稿 / 附录 / 阅读笔记 / 实现差异
+│       ├── upstream/           官方代码（原样归档，只读）
+│       ├── reproduction/       自研训练引擎（复用官方 model/tools/utils）
+│       ├── configs/            快速验证 / 标准复现 / 论文数值
+│       ├── datasets/           Kodak24 + 下载校验脚本
+│       ├── experiments/        每次实验一个目录（事实来源）
+│       ├── checkpoints/ results/ innovations/ reports/ tests/
+├── platform/
+│   ├── experiment_manager/     实验元数据（SQLite 索引）、生命周期编排、报告与对比规则
+│   ├── task_runner/            独立进程启动与存活检测
+│   ├── checkpoint_manager/     原子写、sha256 校验、损坏回退
+│   ├── resource_monitor/       GPU/CPU 采样（nvml，回退 nvidia-smi）
+│   └── visualization/          训练曲线（PNG/SVG/PDF）、残差图、误差热力图、局部放大
+├── web/                        FastAPI 后端 + 原生 JS 工作台（无 CDN 依赖）
+└── .venv-zshpd/                隔离环境（Python 3.13 + torch 2.11 cu128）
+```
+
+## 快速开始
+
+**一键启动**（推荐）：
+
+- Windows：双击根目录的 `start.bat`
+- Git Bash / macOS / Linux：`./start.sh`
+
+脚本会自动找到 `.venv-zshpd` 里的解释器、检查端口是否已被占用（已占用就直接开浏览器，不会启动第二个实例），然后拉起服务并自动打开 <http://127.0.0.1:8765>。
+
+可选参数：`--port 8770`（换端口）、`--no-browser`（不自动开浏览器）、`--reload`（改前端自动重载）。
+
+手动启动等价于：
+
+```bash
+.venv-zshpd/Scripts/python.exe -m uvicorn web.app:app --host 127.0.0.1 --port 8765
+```
+
+然后：工作台 → 实验工作台 → 选「标准复现」→ 创建并启动。
+
+命令行跑官方 Baseline：
+
+```bash
+cd papers/ZS-HPD/upstream
+../../.venv-zshpd/Scripts/python.exe denoise_syn.py --config ../configs/upstream_baseline_img01_s25.toml
+```
+
+测试：
+
+```bash
+.venv-zshpd/Scripts/python.exe -m pytest papers/ZS-HPD/tests -q
+.venv-zshpd/Scripts/python.exe papers/ZS-HPD/tests/integration_resume.py --epochs 120 --ckpt 20
+```
+
+## 工作台能力
+
+| 能力 | 实现方式 | 是否真实可用 |
+|---|---|---|
+| 创建/启动/暂停/恢复/停止/重试/重新运行 | 控制命令写 `control.json`，实验进程在迭代边界响应 | 是（已做真实中断测试） |
+| 关闭浏览器不影响实验 | 实验是 `DETACHED_PROCESS` 独立进程，与工作台无父子依赖 | 是 |
+| 状态不丢 | 事实来源是实验目录的 `state.json`，SQLite 只是索引，删库可重建 | 是 |
+| 实时监控 | metrics/resource 采样 1s 一次写 JSONL，前端 2.5s 轮询 | 是（GPU 数据来自 nvml 实测） |
+| 图像对比 | 真实输出的 clean/noisy/denoised + 残差 + 误差热力图 + 局部放大 | 是 |
+| 论文对比 | `paper_results.json` 抄录论文表格，差值程序计算，条件不满足则标「不可比」 | 是 |
+| 报告导出 | Markdown / JSON / CSV；图表导出 PNG/SVG/PDF | 是 |
+| 创新实验 | `[innovation]` 开关 + `[caes]` 收敛感知自适应早停 | CAES 已实现并验证中，见 `papers/ZS-HPD/reports/` |
+
+## 新增一篇论文
+
+1. 建 `papers/<ID>/`，把原文、附录放 `documents/`，官方代码放 `upstream/`（保留 commit）。
+2. 写 `paper.yaml`：id、标题、链接、`upstream.commit`、`config_templates`、`dataset_dir`、`paper_results`。
+3. 在 `reproduction/` 里实现该论文的 `engine.py` + `runner.py`（可直接复用 `platform/` 的 checkpoint、采样、可视化）。
+4. 把论文表格抄成 `configs/paper_results.json`，注明表号与页码。
+5. 工作台会自动扫到这篇论文，不需要改前端。
+
+## 环境与硬件（本机实测）
+
+见工作台首页「运行环境」面板，或 `GET /api/system`。
+
+## 已知限制
+
+- 已复现 Kodak24 全部 6 档（高斯 σ=10/25/50、泊松 λ=50/25/10），见 `papers/ZS-HPD/reports/reproduction_report.md`；
+  McMaster18 / SIDD / PolyU / FMD 按 `papers/ZS-HPD/ROADMAP.md` 明确不做，除非创新点验证通过后再做一次 σ=25 外部复核。
+- 论文表 1 与表 7 的 SSIM 自相矛盾，本仓库以表 1 为对比基准（已在 `paper_results.json` 中记录）。
+- 单 seed 复现，未做多 seed 方差统计，因此「差值」只代表一次运行，不能当作显著性结论。

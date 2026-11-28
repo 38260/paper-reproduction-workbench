@@ -1,0 +1,140 @@
+{
+  "status": "completed",
+  "created_at": "2026-11-28 16:22:05",
+  "pid": null,
+  "config_hash": "f2653c43c5e44119",
+  "device": "cuda:0",
+  "started_at": "2026-11-28 16:22:14",
+  "total_images": 24,
+  "completed_images": [
+    "kodim01.png",
+    "kodim02.png",
+    "kodim03.png",
+    "kodim04.png",
+    "kodim05.png",
+    "kodim06.png",
+    "kodim07.png",
+    "kodim08.png",
+    "kodim09.png",
+    "kodim10.png",
+    "kodim11.png",
+    "kodim12.png",
+    "kodim13.png",
+    "kodim14.png",
+    "kodim15.png",
+    "kodim16.png",
+    "kodim17.png",
+    "kodim18.png",
+    "kodim19.png",
+    "kodim20.png",
+    "kodim21.png",
+    "kodim22.png",
+    "kodim23.png",
+    "kodim24.png"
+  ],
+  "error": null,
+  "message": "实验完成",
+  "attempt": 1,
+  "updated_at": "2026-11-28 16:34:21",
+  "current_image": "kodim24.png",
+  "current_step": 1500,
+  "max_step": 1500,
+  "progress": 1.0,
+  "elapsed_seconds": 1437.915174484253,
+  "eta_seconds": 0.0,
+  "iter_ms": 17.34,
+  "last_loss": 0.188204,
+  "latest_checkpoint": "checkpoints\\ckpt_img023_step01500.pt",
+  "checkpoints": {
+    "count": 26,
+    "latest": "ckpt_img023_step01500.pt",
+    "total_bytes": 40281346,
+    "entries": [
+      {
+        "name": "ckpt_img018_step01500.pt",
+        "image_index": 18,
+        "step": 1500,
+        "config_hash": "f2653c43c5e44119",
+        "sha256": "fcac9f33b9ef43c7937fa926c939e12fb002d6acdde0052ceb7372ca4a68c64e",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 16:31:46"
+      },
+      {
+        "name": "ckpt_img019_step01500.pt",
+        "image_index": 19,
+        "step": 1500,
+        "config_hash": "f2653c43c5e44119",
+        "sha256": "a96be2e33ac88130c7998f780d7a665401be411d730b68c28936eee48dd1a818",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 16:32:18"
+      },
+      {
+        "name": "ckpt_img020_step01500.pt",
+        "image_index": 20,
+        "step": 1500,
+        "config_hash": "f2653c43c5e44119",
+        "sha256": "b9f565b3b8860d62fabc49c568ea77a8d66c11cd9ee96378d9c43f5c06378db7",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 16:32:48"
+      },
+      {
+        "name": "ckpt_img021_step01500.pt",
+        "image_index": 21,
+        "step": 1500,
+        "config_hash": "f2653c43c5e44119",
+        "sha256": "dfea4bb6f4f7121748344873bc8a245659d1e05fa502e2b1ea8a6ada2ac879a5",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 16:33:18"
+      },
+      {
+        "name": "ckpt_img022_step01500.pt",
+        "image_index": 22,
+        "step": 1500,
+        "config_hash": "f2653c43c5e44119",
+        "sha256": "ef205bf5bc638517b429eaac787ad3e5f6db949e6125d2b3126eb93ac0810db2",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 16:33:50"
+      },
+      {
+        "name": "ckpt_img023_step01300.pt",
+        "image_index": 23,
+        "step": 1300,
+        "config_hash": "f2653c43c5e44119",
+        "sha256": "6c3512726c93cbea3407f304a0b428cba9cc154966cc4f4f0c1062ec4ea55ef7",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 16:34:17"
+      },
+      {
+        "name": "ckpt_img023_step01400.pt",
+        "image_index": 23,
+        "step": 1400,
+        "config_hash": "f2653c43c5e44119",
+        "sha256": "592411a294d76a9957249fe28345e333a263861c27062845c081598e75adce21",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 16:34:19"
+      },
+      {
+        "name": "ckpt_img023_step01500.pt",
+        "image_index": 23,
+        "step": 1500,
+        "config_hash": "f2653c43c5e44119",
+        "sha256": "301c893012e5dfc0604a56da432a590d23b10ec5fe5205afdbd988943e24cd92",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 16:34:21"
+      }
+    ]
+  },
+  "peak_gpu_mem_mb": 2077.9,
+  "finished_at": "2026-11-28 16:34:21",
+  "summary": {
+    "count": 24,
+    "avg_psnr_final": 33.7623,
+    "avg_psnr_noisy": 28.2224,
+    "avg_ssim_final": 0.9221,
+    "avg_time_s": 29.6,
+    "total_time_s": 710.5,
+    "peak_mem_mb": 178.0,
+    "params": 126195,
+    "images_total": 24
+  }
+}

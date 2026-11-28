@@ -1,0 +1,52 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv*/
+venv/
+.pytest_cache/
+
+# ---- 本地环境与个人数据（公开仓库禁止入库）----
+*.log.tmp
+.DS_Store
+Thumbs.db
+.env
+.env.*
+.workbuddy/
+
+# ---- 数据库 / 运行时索引（本地自持）----
+platform/data/*.db
+platform/data/*.db-*
+platform/data/*.sqlite*
+*.db-wal
+*.db-shm
+
+# ---- 数据集（可重新下载；datasets 根目录的 README.md 与 *.py 保留）----
+papers/*/datasets/*/
+
+# ---- 实验产物：保留结构化结果，排除可再生成的缓存 ----
+# 每个实验目录入库：state.json / config.json / *.jsonl / results/（图表）
+# 排除：像素库 cache、checkpoints、去噪输出图、运行日志、控制文件
+papers/*/experiments/*/cache/
+papers/*/experiments/*/checkpoints/
+papers/*/experiments/*/outputs/
+papers/*/experiments/*/logs/
+papers/*/experiments/*/control.json
+papers/*/experiments/*/*.pt
+papers/*/experiments/*/*.pth
+papers/*/experiments/*/*.npy
+
+papers/*/checkpoints/*
+!papers/*/checkpoints/.gitkeep
+papers/*/results/*
+!papers/*/results/.gitkeep
+!papers/*/experiments/.gitkeep
+
+# ---- 调试截图与参考素材（非交付成果）----
+web/_*.png
+web/_*.jpg
+web/_*.jpeg
+*.tmp
+参考界面图/
+
+# ---- 官方源码保留原样，随仓库归档，但不做二次格式化 ----

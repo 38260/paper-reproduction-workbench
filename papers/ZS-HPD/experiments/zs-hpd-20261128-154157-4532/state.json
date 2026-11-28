@@ -1,0 +1,72 @@
+{
+  "status": "completed",
+  "created_at": "2026-11-28 15:41:57",
+  "pid": null,
+  "config_hash": "b9fa5ae08116dd91",
+  "device": "cuda:0",
+  "started_at": "2026-11-28 15:42:05",
+  "total_images": 1,
+  "completed_images": [
+    "kodim01.png"
+  ],
+  "error": null,
+  "message": "实验完成",
+  "attempt": 1,
+  "updated_at": "2026-11-28 15:42:11",
+  "current_image": "kodim01.png",
+  "current_step": 150,
+  "max_step": 150,
+  "progress": 1.0,
+  "elapsed_seconds": 9.093615055084229,
+  "eta_seconds": 0.0,
+  "iter_ms": 15.36,
+  "last_loss": 0.47829,
+  "latest_checkpoint": "checkpoints\\ckpt_img000_step00150.pt",
+  "checkpoints": {
+    "count": 3,
+    "latest": "ckpt_img000_step00150.pt",
+    "total_bytes": 4647855,
+    "entries": [
+      {
+        "name": "ckpt_img000_step00050.pt",
+        "image_index": 0,
+        "step": 50,
+        "config_hash": "b9fa5ae08116dd91",
+        "sha256": "9ac69ce2a3b6e355f5826dfa26a2099d420570ebf3beb260cb290eed0ac87be4",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 15:42:09"
+      },
+      {
+        "name": "ckpt_img000_step00100.pt",
+        "image_index": 0,
+        "step": 100,
+        "config_hash": "b9fa5ae08116dd91",
+        "sha256": "7f1eb18538aede4e663e2d76dcc7197accd80e04525797fdba7039ea04a461b3",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 15:42:10"
+      },
+      {
+        "name": "ckpt_img000_step00150.pt",
+        "image_index": 0,
+        "step": 150,
+        "config_hash": "b9fa5ae08116dd91",
+        "sha256": "74d77b347e1c8f5f4172c3f6083ab7c22508777aa64457ac7cf39d7df8c50cfd",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 15:42:10"
+      }
+    ]
+  },
+  "peak_gpu_mem_mb": 1373.6,
+  "finished_at": "2026-11-28 15:42:11",
+  "summary": {
+    "count": 1,
+    "avg_psnr_final": 24.4701,
+    "avg_psnr_noisy": 20.2942,
+    "avg_ssim_final": 0.7419,
+    "avg_time_s": 3.95,
+    "total_time_s": 4.0,
+    "peak_mem_mb": 181.0,
+    "params": 126195,
+    "images_total": 1
+  }
+}

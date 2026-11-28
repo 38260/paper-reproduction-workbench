@@ -1,0 +1,141 @@
+{
+  "status": "completed",
+  "created_at": "2026-11-28 17:05:38",
+  "pid": null,
+  "config_hash": "f61fa95791411384",
+  "device": "cuda:0",
+  "started_at": "2026-11-28 19:25:24",
+  "total_images": 24,
+  "completed_images": [
+    "kodim01.png",
+    "kodim02.png",
+    "kodim03.png",
+    "kodim04.png",
+    "kodim05.png",
+    "kodim06.png",
+    "kodim07.png",
+    "kodim08.png",
+    "kodim09.png",
+    "kodim10.png",
+    "kodim11.png",
+    "kodim12.png",
+    "kodim13.png",
+    "kodim14.png",
+    "kodim15.png",
+    "kodim16.png",
+    "kodim17.png",
+    "kodim18.png",
+    "kodim19.png",
+    "kodim20.png",
+    "kodim21.png",
+    "kodim22.png",
+    "kodim23.png",
+    "kodim24.png"
+  ],
+  "error": null,
+  "message": "实验完成",
+  "attempt": 1,
+  "updated_at": "2026-11-28 19:36:10",
+  "current_image": "kodim24.png",
+  "current_step": 1500,
+  "max_step": 1500,
+  "progress": 1.0,
+  "elapsed_seconds": 1274.466940164566,
+  "eta_seconds": 0.0,
+  "iter_ms": 14.31,
+  "last_loss": 0.551397,
+  "peak_gpu_mem_mb": 181.0,
+  "latest_checkpoint": "checkpoints\\ckpt_img023_step01500.pt",
+  "checkpoints": {
+    "count": 26,
+    "latest": "ckpt_img023_step01500.pt",
+    "total_bytes": 40281346,
+    "entries": [
+      {
+        "name": "ckpt_img018_step01500.pt",
+        "image_index": 18,
+        "step": 1500,
+        "config_hash": "f61fa95791411384",
+        "sha256": "62a768e941dbee15ee0777c7d62be88d4eb85276c2d80d0143913ee10a70d2b0",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 19:33:57"
+      },
+      {
+        "name": "ckpt_img019_step01500.pt",
+        "image_index": 19,
+        "step": 1500,
+        "config_hash": "f61fa95791411384",
+        "sha256": "4fe93c9ae684d7e96385080332dd6fe57c8870cc4b878e63328f676b1b558c92",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 19:34:23"
+      },
+      {
+        "name": "ckpt_img020_step01500.pt",
+        "image_index": 20,
+        "step": 1500,
+        "config_hash": "f61fa95791411384",
+        "sha256": "18ceb9332b5f1a5fdc147d52a3f3dd327de890c345b29fc0d13f6bf0b8a39dcb",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 19:34:49"
+      },
+      {
+        "name": "ckpt_img021_step01500.pt",
+        "image_index": 21,
+        "step": 1500,
+        "config_hash": "f61fa95791411384",
+        "sha256": "039ae946dc9ff9cf68fdeec98fee9e9a12c986ec8c7bff8f0f141c534b289345",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 19:35:15"
+      },
+      {
+        "name": "ckpt_img022_step01500.pt",
+        "image_index": 22,
+        "step": 1500,
+        "config_hash": "f61fa95791411384",
+        "sha256": "49909f1ce82f72dbae6078e7ecab612ddd434387ef90dfda3fd83543bd37acb1",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 19:35:42"
+      },
+      {
+        "name": "ckpt_img023_step01300.pt",
+        "image_index": 23,
+        "step": 1300,
+        "config_hash": "f61fa95791411384",
+        "sha256": "b42219e34dca7b8034df0c42a0c2dcf4a9123fb6028a77d94d6c7133e49a0d85",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 19:36:06"
+      },
+      {
+        "name": "ckpt_img023_step01400.pt",
+        "image_index": 23,
+        "step": 1400,
+        "config_hash": "f61fa95791411384",
+        "sha256": "5e754b1f5151a79866d8dd5fe9c5815cc8524cfc68f52146c67c3a5700940da6",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 19:36:08"
+      },
+      {
+        "name": "ckpt_img023_step01500.pt",
+        "image_index": 23,
+        "step": 1500,
+        "config_hash": "f61fa95791411384",
+        "sha256": "8107a90ce4638c829951cf7f18e97f7b7e928159caee711786d5c510f37adfe4",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 19:36:10"
+      }
+    ]
+  },
+  "peak_gpu_card_mb": 2035.3,
+  "finished_at": "2026-11-28 19:36:10",
+  "summary": {
+    "count": 24,
+    "avg_psnr_final": 26.2148,
+    "avg_psnr_noisy": 14.8287,
+    "avg_ssim_final": 0.7336,
+    "avg_time_s": 26.21,
+    "total_time_s": 629.1,
+    "peak_mem_mb": 181.0,
+    "params": 126195,
+    "images_total": 24
+  }
+}

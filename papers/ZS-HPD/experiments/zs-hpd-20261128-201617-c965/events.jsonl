@@ -1,0 +1,8 @@
+{"ts": "2026-11-28 20:16:21", "type": "start", "message": "实验启动，共 6 张图片，设备 cuda:0"}
+{"ts": "2026-11-28 20:16:31", "type": "caes_stop", "message": "kodim01.png CAES stop @ 450 mode=loss_only"}
+{"ts": "2026-11-28 20:16:39", "type": "caes_stop", "message": "kodim02.png CAES stop @ 350 mode=loss_only"}
+{"ts": "2026-11-28 20:16:48", "type": "caes_stop", "message": "kodim03.png CAES stop @ 450 mode=loss_only"}
+{"ts": "2026-11-28 20:16:58", "type": "caes_stop", "message": "kodim04.png CAES stop @ 450 mode=loss_only"}
+{"ts": "2026-11-28 20:17:07", "type": "caes_stop", "message": "kodim05.png CAES stop @ 400 mode=loss_only"}
+{"ts": "2026-11-28 20:17:15", "type": "caes_stop", "message": "kodim06.png CAES stop @ 400 mode=loss_only"}
+{"ts": "2026-11-28 20:17:16", "type": "completed", "message": "实验完成，平均 PSNR 29.2183 dB"}

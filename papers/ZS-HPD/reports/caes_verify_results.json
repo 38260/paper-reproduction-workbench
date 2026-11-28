@@ -1,0 +1,116 @@
+[
+  {
+    "id": "zs-hpd-20261128-201140-cd25",
+    "status": "completed",
+    "mode": "quick",
+    "caes": "dual",
+    "avg_psnr": 29.6931,
+    "avg_ssim": 0.8396,
+    "avg_steps": 666.7,
+    "total_time_s": 75.9,
+    "early_stopped": 6,
+    "steps_per_image": [
+      650,
+      650,
+      650,
+      650,
+      600,
+      800
+    ]
+  },
+  {
+    "id": "zs-hpd-20261128-201305-1420",
+    "status": "completed",
+    "mode": "quick",
+    "caes": "dual",
+    "avg_psnr": 29.7753,
+    "avg_ssim": 0.8429,
+    "avg_steps": 1408.3,
+    "total_time_s": 177.7,
+    "early_stopped": 2,
+    "steps_per_image": [
+      1500,
+      1300,
+      1150,
+      1500,
+      1500,
+      1500
+    ]
+  },
+  {
+    "id": "zs-hpd-20261128-201617-c965",
+    "status": "completed",
+    "mode": "quick",
+    "caes": "loss_only",
+    "avg_psnr": 29.2183,
+    "avg_ssim": 0.8315,
+    "avg_steps": 416.7,
+    "total_time_s": 49.3,
+    "early_stopped": 6,
+    "steps_per_image": [
+      450,
+      350,
+      450,
+      450,
+      400,
+      400
+    ]
+  },
+  {
+    "id": "zs-hpd-20261128-201718-fe8f",
+    "status": "completed",
+    "mode": "quick",
+    "caes": "image_only",
+    "avg_psnr": 29.6931,
+    "avg_ssim": 0.8396,
+    "avg_steps": 666.7,
+    "total_time_s": 81.9,
+    "early_stopped": 6,
+    "steps_per_image": [
+      650,
+      650,
+      650,
+      650,
+      600,
+      800
+    ]
+  },
+  {
+    "id": "zs-hpd-20261128-201853-4b32",
+    "status": "completed",
+    "mode": "quick",
+    "caes": "off",
+    "avg_psnr": 29.7081,
+    "avg_ssim": 0.8403,
+    "avg_steps": 700.0,
+    "total_time_s": 83.5,
+    "early_stopped": 0,
+    "steps_per_image": [
+      700,
+      700,
+      700,
+      700,
+      700,
+      700
+    ]
+  },
+  {
+    "id": "zs-hpd-20261128-202029-bbd0",
+    "status": "completed",
+    "mode": "quick",
+    "caes": "off",
+    "avg_psnr": 29.7811,
+    "avg_ssim": 0.8432,
+    "avg_steps": 1000.0,
+    "total_time_s": 118.3,
+    "early_stopped": 0,
+    "steps_per_image": [
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000
+    ]
+  }
+]

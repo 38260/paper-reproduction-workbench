@@ -1,0 +1,1 @@
+{"index": 0, "name": "kodim01.png", "psnr_noisy": 20.3092, "psnr_final": 18.5679, "ssim_final": 0.3598, "time_s": 1.13, "params": 126195, "peak_mem_mb": 180.0, "steps": 30, "finished_at": "2026-11-28 17:21:43", "seed": 1000}

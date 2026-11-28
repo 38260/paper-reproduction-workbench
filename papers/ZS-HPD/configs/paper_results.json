@@ -1,0 +1,184 @@
+{
+  "paper_id": "ZS-HPD",
+  "source": {
+    "file": "documents/original.pdf",
+    "note": "所有数值均从论文 PDF 表格中原样抄录，未做任何换算或补全；论文未公开的项目在 done 字段标记为 null。",
+    "tables": {
+      "table1": "Table 1 (p.5) Gaussian noise on Kodak24 / McMaster18",
+      "table2": "Table 2 (p.5) Poisson noise on Kodak24 / McMaster18",
+      "table3": "Table 3 (p.6) real-world noise (PolyU / SIDD / FMD)",
+      "table6": "Table 6 (p.8) computational efficiency on Kodak24 256x256",
+      "table7": "Table 7 (p.8) loss ablation on Kodak24"
+    }
+  },
+  "results": [
+    {
+      "key": "kodak24_gaussian_s10",
+      "dataset": "Kodak24",
+      "noise": "gaussian",
+      "level": 10,
+      "metric": "PSNR/SSIM",
+      "paper_psnr": 33.57,
+      "paper_ssim": 0.9174,
+      "source": "Table 1",
+      "config_note": "论文 4.1 节配置：1500 iter, lr 1e-3, M=1024, K=10, patch 7x7, σG=10, α=0.5, β=1.0",
+      "matched_experiment": "standard_kodak24_s10"
+    },
+    {
+      "key": "kodak24_gaussian_s25",
+      "dataset": "Kodak24",
+      "noise": "gaussian",
+      "level": 25,
+      "metric": "PSNR/SSIM",
+      "paper_psnr": 29.88,
+      "paper_ssim": 0.8376,
+      "source": "Table 1",
+      "config_note": "同上",
+      "matched_experiment": "standard_kodak24_s25"
+    },
+    {
+      "key": "kodak24_gaussian_s50",
+      "dataset": "Kodak24",
+      "noise": "gaussian",
+      "level": 50,
+      "metric": "PSNR/SSIM",
+      "paper_psnr": 26.36,
+      "paper_ssim": 0.7332,
+      "source": "Table 1",
+      "config_note": "同上",
+      "matched_experiment": "standard_kodak24_s50"
+    },
+    {
+      "key": "kodak24_poisson_l50",
+      "dataset": "Kodak24",
+      "noise": "poisson",
+      "level": 50,
+      "metric": "PSNR/SSIM",
+      "paper_psnr": 30.12,
+      "paper_ssim": 0.8506,
+      "source": "Table 2",
+      "config_note": "已在本仓库复现，见 reports/reproduction_report.md",
+      "matched_experiment": "zs-hpd-20261128-163121-cb48"
+    },
+    {
+      "key": "kodak24_poisson_l25",
+      "dataset": "Kodak24",
+      "noise": "poisson",
+      "level": 25,
+      "metric": "PSNR/SSIM",
+      "paper_psnr": 28.82,
+      "paper_ssim": 0.8054,
+      "source": "Table 2",
+      "config_note": "已在本仓库复现，见 reports/reproduction_report.md",
+      "matched_experiment": "zs-hpd-20261128-163121-4f0c"
+    },
+    {
+      "key": "kodak24_poisson_l10",
+      "dataset": "Kodak24",
+      "noise": "poisson",
+      "level": 10,
+      "metric": "PSNR/SSIM",
+      "paper_psnr": 26.76,
+      "paper_ssim": 0.7587,
+      "source": "Table 2",
+      "config_note": "已在本仓库复现，见 reports/reproduction_report.md",
+      "matched_experiment": "zs-hpd-20261128-163122-8bea"
+    }
+  ],
+  "efficiency": {
+    "source": "Table 6 (p.8)",
+    "note": "论文只报告了单一平均延迟（256x256，未说明硬件），未公开显存测量方法与训练/推理拆分",
+    "inference_latency_s": 28,
+    "peak_memory_mb": 780,
+    "network_params": 126000,
+    "params_exact_from_code": 126195,
+    "paper_hardware": null,
+    "paper_pytorch_version": null
+  },
+  "baselines_kodak24_gaussian": {
+    "source": "Table 1 (p.5)",
+    "note": "仅录入与 ZS-HPD 同为 zero-shot 的对照方法，供课程汇报引用；未在本仓库复现",
+    "DIP": {
+      "10": [
+        32.28,
+        0.8952
+      ],
+      "25": [
+        27.38,
+        0.7825
+      ],
+      "50": [
+        23.95,
+        0.627
+      ]
+    },
+    "Self2Self": {
+      "10": [
+        29.54,
+        0.8737
+      ],
+      "25": [
+        28.39,
+        0.8025
+      ],
+      "50": [
+        26.22,
+        0.697
+      ]
+    },
+    "ZS-N2N": {
+      "10": [
+        33.69,
+        0.9103
+      ],
+      "25": [
+        29.07,
+        0.7924
+      ],
+      "50": [
+        24.81,
+        0.6294
+      ]
+    },
+    "ZS-N2M": {
+      "10": [
+        31.72,
+        0.8997
+      ],
+      "25": [
+        29.01,
+        0.7751
+      ],
+      "50": [
+        25.1,
+        0.632
+      ]
+    },
+    "Pixel2Pixel": {
+      "10": [
+        32.71,
+        0.9062
+      ],
+      "25": [
+        29.31,
+        0.8182
+      ],
+      "50": [
+        26.26,
+        0.7185
+      ]
+    }
+  },
+  "inconsistencies_in_paper": [
+    {
+      "issue": "同一配置的 SSIM 在 Table 1 与 Table 7 不一致",
+      "detail": "σ=10: 0.9174 (Table 1) vs 0.9233 (Table 7)；σ=25: 0.8376 vs 0.8417；σ=50: 0.7332 vs 0.7336。PSNR 完全一致。",
+      "impact": "对比 SSIM 时需说明以 Table 1 为准，Table 7 只用于损失消融的相对比较。"
+    },
+    {
+      "issue": "论文未公开训练硬件、PyTorch/CUDA 版本与随机种子具体值",
+      "detail": "4.1 节仅写 'fixed random seed for reproducibility'。",
+      "impact": "无法与作者结果做逐位对齐，只能比较统计意义上的均值。"
+    }
+  ]
+}

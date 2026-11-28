@@ -1,0 +1,32 @@
+# 官方代码原样运行（冒烟）：1 张图、1500 iter、σ=25
+# 用途：证明 upstream/ 未改动即可跑通，并给出与自研引擎的对照基准
+[paths]
+name = "upstream_baseline_img01_s25"
+results_path = "./result"
+is_save = true
+dataset_path = "../datasets/_smoke_single"
+
+[device]
+type = "auto"
+
+[noise]
+type = "gaussian"
+level = 25
+
+[training]
+M = 8
+max_epoch = 1500
+lr = 0.001
+step_size = 1000
+gamma = 0.5
+patch_size = 9
+sigma = 15
+num_random_candidates_per_anchor = 1024
+anchor_processing_batch_size = 2048
+similarity_metric = 'l1'
+local_search_radius = 10
+local_sample_ratio = 0.9
+
+[epoch]
+run_epoch = 1
+start_epocch = 500

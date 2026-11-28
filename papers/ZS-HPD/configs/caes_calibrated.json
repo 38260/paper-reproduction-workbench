@@ -1,0 +1,16 @@
+{
+  "delta_loss": 0.005,
+  "delta_image": 0.003,
+  "t_min": 300,
+  "patience": 2,
+  "check_interval": 50,
+  "conservative": {
+    "delta_loss": 0.005,
+    "delta_image": 0.001,
+    "t_min": 300,
+    "patience": 2,
+    "check_interval": 50
+  },
+  "calibrated_from": "zs-hpd-20261128-200435-2246",
+  "note": "主方案=省算力优先(ΔPSNR 控制在 0.1 dB 噪声底内)；conservative=质量优先。PSNR 仅用于离线评价，不参与决策"
+}

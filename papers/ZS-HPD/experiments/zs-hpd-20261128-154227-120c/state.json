@@ -1,0 +1,141 @@
+{
+  "status": "completed",
+  "created_at": "2026-11-28 15:42:27",
+  "pid": null,
+  "config_hash": "b491fe0de52ef2d3",
+  "device": "cuda:0",
+  "started_at": "2026-11-28 15:42:34",
+  "total_images": 24,
+  "completed_images": [
+    "kodim01.png",
+    "kodim02.png",
+    "kodim03.png",
+    "kodim04.png",
+    "kodim05.png",
+    "kodim06.png",
+    "kodim07.png",
+    "kodim08.png",
+    "kodim09.png",
+    "kodim10.png",
+    "kodim11.png",
+    "kodim12.png",
+    "kodim13.png",
+    "kodim14.png",
+    "kodim15.png",
+    "kodim16.png",
+    "kodim17.png",
+    "kodim18.png",
+    "kodim19.png",
+    "kodim20.png",
+    "kodim21.png",
+    "kodim22.png",
+    "kodim23.png",
+    "kodim24.png"
+  ],
+  "error": null,
+  "message": "实验完成",
+  "attempt": 1,
+  "updated_at": "2026-11-28 15:57:46",
+  "current_image": "kodim24.png",
+  "current_step": 1500,
+  "max_step": 1500,
+  "progress": 1.0,
+  "elapsed_seconds": 1477.5388054847717,
+  "eta_seconds": 0.0,
+  "iter_ms": 16.69,
+  "last_loss": 0.403347,
+  "latest_checkpoint": "checkpoints\\ckpt_img023_step01500.pt",
+  "checkpoints": {
+    "count": 26,
+    "latest": "ckpt_img023_step01500.pt",
+    "total_bytes": 40281474,
+    "entries": [
+      {
+        "name": "ckpt_img018_step01500.pt",
+        "image_index": 18,
+        "step": 1500,
+        "config_hash": "b491fe0de52ef2d3",
+        "sha256": "fb4fef9acbe34cdf86d349dcbadf4c539af45d066ec7e5c1461ad0a97143ffa3",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 15:55:07"
+      },
+      {
+        "name": "ckpt_img019_step01500.pt",
+        "image_index": 19,
+        "step": 1500,
+        "config_hash": "b491fe0de52ef2d3",
+        "sha256": "bbd8280119064bdbba8d643dc586fdc6a8d76f098177327ece1b70e9c108fb6a",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 15:55:39"
+      },
+      {
+        "name": "ckpt_img020_step01500.pt",
+        "image_index": 20,
+        "step": 1500,
+        "config_hash": "b491fe0de52ef2d3",
+        "sha256": "42296228a61baad021e677f70b8151b7739a6aebc79da912bdd4bbd9028de937",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 15:56:11"
+      },
+      {
+        "name": "ckpt_img021_step01500.pt",
+        "image_index": 21,
+        "step": 1500,
+        "config_hash": "b491fe0de52ef2d3",
+        "sha256": "0a34cda3eed7e4538b0d9b7c53c6fbd685c8c064d1560986699ac3bfc8ecc402",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 15:56:42"
+      },
+      {
+        "name": "ckpt_img022_step01500.pt",
+        "image_index": 22,
+        "step": 1500,
+        "config_hash": "b491fe0de52ef2d3",
+        "sha256": "d7f67ebe4a48badec5aed8c8009f4f601a72695196e8118b7c59064bc282f0a4",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 15:57:13"
+      },
+      {
+        "name": "ckpt_img023_step01300.pt",
+        "image_index": 23,
+        "step": 1300,
+        "config_hash": "b491fe0de52ef2d3",
+        "sha256": "5101c71f26ed59960a68430dbf764e7bacae328c45e38795a14b24d3e7a02f59",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 15:57:41"
+      },
+      {
+        "name": "ckpt_img023_step01400.pt",
+        "image_index": 23,
+        "step": 1400,
+        "config_hash": "b491fe0de52ef2d3",
+        "sha256": "3fd2cce2edc76a5a717b541b63eec8d84a982d05d04f7acc9944d02a95baa326",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 15:57:43"
+      },
+      {
+        "name": "ckpt_img023_step01500.pt",
+        "image_index": 23,
+        "step": 1500,
+        "config_hash": "b491fe0de52ef2d3",
+        "sha256": "67e645dd9a9919d151a96251c11a33239f71405ff949673b903d12b9ba471b8b",
+        "bytes": 1549285,
+        "created_at": "2026-11-28 15:57:45"
+      }
+    ]
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"E:\\Paper\\papers\\ZS-HPD\\reproduction\\engine.py\", line 336, in run\n    status = self._run_image(idx, name, path, len(images), completed)\n  File \"E:\\Paper\\papers\\ZS-HPD\\reproduction\\engine.py\", line 492, in _run_image\n    self._log_metrics(idx, name, step, cur_image_elapsed(), loss, loss_zs, loss_up, opt, total, max_epoch)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\Paper\\papers\\ZS-HPD\\reproduction\\engine.py\", line 616, in _log_metrics\n    self.set_state(\n    ~~~~~~~~~~~~~~^\n        current_image=name,\n        ^^^^^^^^^^^^^^^^^^^\n    ...<6 lines>...\n        last_loss=sample[\"loss\"],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"E:\\Paper\\papers\\ZS-HPD\\reproduction\\engine.py\", line 128, in set_state\n    atomic_write_json(self.state_path, self.state)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\Paper\\platform\\checkpoint_manager\\store.py\", line 41, in atomic_write_json\n    atomic_write_text(path, json.dumps(obj, ensure_ascii=False, indent=2))\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\Paper\\platform\\checkpoint_manager\\store.py\", line 37, in atomic_write_text\n    atomic_write_bytes(path, text.encode(\"utf-8\"))\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\Paper\\platform\\checkpoint_manager\\store.py\", line 27, in atomic_write_bytes\n    os.replace(tmp_name, path)\n    ~~~~~~~~~~^^^^^^^^^^^^^^^^\nPermissionError: [WinError 5] 拒绝访问。: 'E:\\\\Paper\\\\papers\\\\ZS-HPD\\\\experiments\\\\zs-hpd-20261128-154227-120c\\\\state.json.unswijf1.tmp' -> 'E:\\\\Paper\\\\papers\\\\ZS-HPD\\\\experiments\\\\zs-hpd-20261128-154227-120c\\\\state.json'\n",
+  "finished_at": "2026-11-28 15:57:46",
+  "peak_gpu_mem_mb": 1963.6,
+  "summary": {
+    "count": 24,
+    "avg_psnr_final": 29.7787,
+    "avg_psnr_noisy": 20.4113,
+    "avg_ssim_final": 0.8416,
+    "avg_time_s": 32.11,
+    "total_time_s": 770.7,
+    "peak_mem_mb": 181.0,
+    "params": 126195,
+    "images_total": 24
+  }
+}

@@ -1,0 +1,16 @@
+{"ts": "2026-11-28 20:13:11", "type": "start", "message": "实验启动，共 6 张图片，设备 cuda:0"}
+{"ts": "2026-11-28 20:13:22", "type": "caes", "message": "kodim01.png step 500 跨过 lr 里程碑，重建观察基线"}
+{"ts": "2026-11-28 20:13:32", "type": "caes", "message": "kodim01.png step 1000 跨过 lr 里程碑，重建观察基线"}
+{"ts": "2026-11-28 20:13:56", "type": "caes", "message": "kodim02.png step 500 跨过 lr 里程碑，重建观察基线"}
+{"ts": "2026-11-28 20:14:06", "type": "caes", "message": "kodim02.png step 1000 跨过 lr 里程碑，重建观察基线"}
+{"ts": "2026-11-28 20:14:15", "type": "caes_stop", "message": "kodim02.png CAES stop @ 1300 mode=dual"}
+{"ts": "2026-11-28 20:14:27", "type": "caes", "message": "kodim03.png step 500 跨过 lr 里程碑，重建观察基线"}
+{"ts": "2026-11-28 20:14:36", "type": "caes", "message": "kodim03.png step 1000 跨过 lr 里程碑，重建观察基线"}
+{"ts": "2026-11-28 20:14:40", "type": "caes_stop", "message": "kodim03.png CAES stop @ 1150 mode=dual"}
+{"ts": "2026-11-28 20:14:50", "type": "caes", "message": "kodim04.png step 500 跨过 lr 里程碑，重建观察基线"}
+{"ts": "2026-11-28 20:15:00", "type": "caes", "message": "kodim04.png step 1000 跨过 lr 里程碑，重建观察基线"}
+{"ts": "2026-11-28 20:15:21", "type": "caes", "message": "kodim05.png step 500 跨过 lr 里程碑，重建观察基线"}
+{"ts": "2026-11-28 20:15:32", "type": "caes", "message": "kodim05.png step 1000 跨过 lr 里程碑，重建观察基线"}
+{"ts": "2026-11-28 20:15:53", "type": "caes", "message": "kodim06.png step 500 跨过 lr 里程碑，重建观察基线"}
+{"ts": "2026-11-28 20:16:03", "type": "caes", "message": "kodim06.png step 1000 跨过 lr 里程碑，重建观察基线"}
+{"ts": "2026-11-28 20:16:14", "type": "completed", "message": "实验完成，平均 PSNR 29.7753 dB"}

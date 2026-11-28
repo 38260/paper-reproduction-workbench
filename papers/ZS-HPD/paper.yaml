@@ -1,0 +1,43 @@
+id: ZS-HPD
+title_en: "Zero-Shot Image Denoising via Hybrid Prior-Guided Pseudo Sample Generation"
+title_zh: "基于混合先验引导伪样本生成的零样本图像去噪"
+venue: "CVPR 2026"
+pages: "22648-22657"
+authors: ["Xiaole Zhao", "Qingsong Pang", "Xiaobo Zhang", "Xun Xu", "Xun Gong", "Yan Yang", "Tianrui Li"]
+affiliation: "Southwest Jiaotong University"
+
+links:
+  paper: "https://openaccess.thecvf.com/content/CVPR2026/html/Zhao_Zero-Shot_Image_Denoising_via_Hybrid_Prior-Guided_Pseudo_Sample_Generation_CVPR_2026_paper.html"
+  pdf: "https://openaccess.thecvf.com/content/CVPR2026/papers/Zhao_Zero-Shot_Image_Denoising_via_Hybrid_Prior-Guided_Pseudo_Sample_Generation_CVPR_2026_paper.pdf"
+  supplementary: "https://openaccess.thecvf.com/content/CVPR2026/supplemental/Zhao_Zero-Shot_Image_Denoising_CVPR_2026_supplemental.pdf"
+  code: "https://github.com/qspang-swjtu/ZS-HPD"
+  dataset_kodak24: "https://r0k.us/graphics/kodak/"
+
+upstream:
+  repo: "https://github.com/qspang-swjtu/ZS-HPD"
+  branch: main
+  commit: "e62cefb9d2e57a02021977af8368ef749f5f2b69"
+  commit_date: "2026-10-30"
+  vendored_at: "papers/ZS-HPD/upstream"
+  local_copy: "papers/ZS-HPD/upstream"
+
+runner: "reproduction/runner.py"
+dataset_dir: "datasets/kodak24"
+
+config_templates:
+  quick: "configs/quick_validation.toml"
+  standard: "configs/standard_kodak24_s25.toml"
+
+documents:
+  original: "documents/original.pdf"
+  supplementary: "documents/supplementary.pdf"
+  translated_zh: "documents/translated_zh.md"
+  reading_notes: "documents/reading_notes.md"
+  differences: "documents/implementation_differences.md"
+
+paper_results: "configs/paper_results.json"
+
+status:
+  stage: "innovation_validation"
+  baseline_completed: true
+  innovations_started: true

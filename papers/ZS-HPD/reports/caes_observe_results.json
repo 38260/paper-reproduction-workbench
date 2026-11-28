@@ -1,0 +1,21 @@
+[
+  {
+    "id": "zs-hpd-20261128-200435-2246",
+    "status": "completed",
+    "mode": "quick",
+    "caes": "observe",
+    "avg_psnr": 29.7912,
+    "avg_ssim": 0.8431,
+    "avg_steps": 1500.0,
+    "total_time_s": 153.1,
+    "early_stopped": 0,
+    "steps_per_image": [
+      1500,
+      1500,
+      1500,
+      1500,
+      1500,
+      1500
+    ]
+  }
+]
