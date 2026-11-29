@@ -215,3 +215,95 @@ def plot_caes(metrics: list[dict], images: list[dict], out: Path, fmt: str = "pn
     fig.savefig(path, format=fmt, bbox_inches="tight")
     plt.close(fig)
     return path
+
+
+def plot_loss_sensitivity(analysis: dict, out: Path, fmt: str = "png") -> Path:
+    """第三轮损失敏感性总览图（4 个子图）。
+
+    数据全部来自 reports/loss_sensitivity_analysis.json，即真实实验汇总；
+    缺失的档位不画点、不插值、不补模拟值。
+    """
+    dirs = analysis.get("directions") or {}
+    levels = [str(x) for x in (analysis.get("levels_present") or [])]
+    if not dirs or not levels:
+        raise ValueError("没有可绘制的损失敏感性数据")
+
+    level_colors = {"10": COLORS["blue"], "25": COLORS["teal"], "50": COLORS["orange"]}
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8), constrained_layout=True)
+
+    # (0,0) / (0,1)：两个方向的 PSNR vs 权重配置，每个噪声档一条线
+    for ax, key, title in (
+        (axes[0, 0], "spectral", "实验 A：频谱低/高频权重 → 平均 PSNR"),
+        (axes[0, 1], "fusion", "实验 B：局部/全局融合权重 → 平均 PSNR"),
+    ):
+        d = dirs.get(key) or {}
+        tag_order = d.get("tag_order") or []
+        pos = {t: i for i, t in enumerate(tag_order)}
+        any_line = False
+        for lv in levels:
+            rows = (d.get("by_level") or {}).get(lv, {}).get("rows") or []
+            px = [pos[r["tag"]] for r in rows if r.get("tag") in pos and r.get("avg_psnr") is not None]
+            py = [float(r["avg_psnr"]) for r in rows if r.get("tag") in pos and r.get("avg_psnr") is not None]
+            if px:
+                ax.plot(px, py, marker="o", markersize=3.5, linewidth=1.4,
+                        color=level_colors.get(lv, COLORS["gray"]), label=f"σ={lv}")
+                any_line = True
+        if not any_line:
+            ax.text(0.5, 0.5, "该方向暂无完成的真实实验", ha="center", va="center",
+                    transform=ax.transAxes, fontsize=10, color=COLORS["gray"])
+        else:
+            ax.legend(fontsize=8, frameon=False)
+        ax.set_xticks(range(len(tag_order)))
+        ax.set_xticklabels(tag_order, fontsize=8)
+        _style(ax, title, "权重配置", "平均 PSNR (dB)")
+
+    # (1,0)：Oracle 自适应潜力，按噪声档与方向分组柱状 + 0.1 dB 门槛线
+    ax = axes[1, 0]
+    keys = [k for k in ("spectral", "fusion") if k in dirs]
+    width = 0.34 if len(keys) > 1 else 0.5
+    for j, k in enumerate(keys):
+        xs, ys = [], []
+        for i, lv in enumerate(levels):
+            o = ((dirs[k].get("by_level") or {}).get(lv, {}).get("oracle") or {})
+            v = o.get("potential_db")
+            if isinstance(v, (int, float)):
+                xs.append(i + (j - (len(keys) - 1) / 2) * width)
+                ys.append(float(v))
+        ax.bar(xs, ys, width=width * 0.9,
+               color=COLORS["purple"] if k == "spectral" else COLORS["teal"],
+               label=("实验 A · 频谱" if k == "spectral" else "实验 B · 融合"))
+    ax.axhline(0.1, linestyle="--", linewidth=1.0, color=COLORS["red"], label="情形 C 门槛 +0.1 dB")
+    ax.axhline(0, linewidth=0.8, color=COLORS["gray"])
+    ax.set_xticks(range(len(levels)))
+    ax.set_xticklabels([f"σ={lv}" for lv in levels], fontsize=8)
+    ax.legend(fontsize=8, frameon=False)
+    _style(ax, "Oracle 自适应潜力（逐图最优 − 全局最佳固定）", "噪声档", "ΔPSNR (dB)")
+
+    # (1,1)：默认配置的局部 / 全局损失曲线（真实 metrics 跨图平均）
+    ax = axes[1, 1]
+    lv = "25" if "25" in levels else levels[0]
+    d = dirs.get("spectral") or dirs.get("fusion") or {}
+    lv_data = (d.get("by_level") or {}).get(lv) or {}
+    rows = lv_data.get("rows") or []
+    default_tag = d.get("default_tag")
+    defrow = next((r for r in rows if r.get("tag") == default_tag), rows[0] if rows else {})
+    curve = defrow.get("curve") or []
+    steps = [p.get("step") for p in curve if p.get("step") is not None]
+    if curve:
+        ax.plot(steps, [p.get("loss_zs") for p in curve], linewidth=1.3,
+                color=COLORS["blue"], label="局部 loss_zs")
+        ax.plot(steps, [p.get("loss_up") for p in curve], linewidth=1.3,
+                color=COLORS["orange"], label="全局 loss_up")
+        ax.legend(fontsize=8, frameon=False)
+    else:
+        ax.text(0.5, 0.5, "默认配置暂无损失曲线", ha="center", va="center",
+                transform=ax.transAxes, fontsize=10, color=COLORS["gray"])
+    _style(ax, f"默认 {default_tag or '—'} 的局部 / 全局损失（σ={lv}）", "iteration", "loss")
+
+    fig.suptitle("第三轮 · 损失函数敏感性分析（真实实验，无模拟数据）", fontsize=13,
+                 color="#1f2329", fontweight="bold")
+    path = Path(out).with_suffix(f".{fmt}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, format=fmt, bbox_inches="tight")
+    plt.close(fig)
+    return path

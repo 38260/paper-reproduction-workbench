@@ -1,0 +1,76 @@
+{
+  "stage": "阶段一验收",
+  "fingerprint": {
+    "historical_configs_before_this_change": 37,
+    "this_round_configs_excluded": 2,
+    "fingerprint_changed_by_this_change": 0,
+    "mismatches": [],
+    "preexisting_state_hash_mismatches": 6,
+    "preexisting_examples": [
+      {
+        "config": "papers\\ZS-HPD\\experiments\\zs-hpd-20261128-154157-4532\\config.json",
+        "recorded": "b9fa5ae08116dd91",
+        "current": "6a6b127d3af9ff71"
+      },
+      {
+        "config": "papers\\ZS-HPD\\experiments\\zs-hpd-20261128-154227-120c\\config.json",
+        "recorded": "b491fe0de52ef2d3",
+        "current": "b69c96ff7872c472"
+      },
+      {
+        "config": "papers\\ZS-HPD\\experiments\\zs-hpd-20261128-162205-34bb\\config.json",
+        "recorded": "f2653c43c5e44119",
+        "current": "05845d7a004db081"
+      },
+      {
+        "config": "papers\\ZS-HPD\\experiments\\zs-hpd-20261128-162205-d39c\\config.json",
+        "recorded": "6a16381a01ca8083",
+        "current": "64bdbdae82b3482b"
+      },
+      {
+        "config": "papers\\ZS-HPD\\experiments\\zs-hpd-20261128-163121-4f0c\\config.json",
+        "recorded": "c5d5d47fa4b173fe",
+        "current": "36ded3b5348493a3"
+      },
+      {
+        "config": "papers\\ZS-HPD\\experiments\\zs-hpd-20261128-163121-cb48\\config.json",
+        "recorded": "17109c22426fc2be",
+        "current": "584a6e31594fe9c9"
+      }
+    ],
+    "note": "state_hash 不一致为更早新增 loss.type 字段时的遗留旧 schema 差异，非本轮造成"
+  },
+  "smoke": {
+    "smoke_experiments": [
+      {
+        "name": "smoke-loss-default",
+        "id": "zs-hpd-20261128-222846-c229",
+        "status": "completed",
+        "steps_logged": 48,
+        "new_metric_fields_present": true,
+        "default_w_local": 1.0,
+        "default_w_global": 1.0,
+        "loss_finite": true
+      },
+      {
+        "name": "smoke-loss-A5-zero-low",
+        "id": "zs-hpd-20261128-222917-ee8b",
+        "status": "completed",
+        "alpha_in_metrics": 0.0,
+        "loss_low_weighted_is_zero": true,
+        "loss_finite": true
+      },
+      {
+        "name": "smoke-loss-B1-zero-local",
+        "id": "zs-hpd-20261128-222948-9e3b",
+        "status": "completed",
+        "paused_ok": true,
+        "resumed_to_completed": true,
+        "w_local_in_metrics": 0.0,
+        "w_global_in_metrics": 2.0,
+        "loss_local_weighted_is_zero": true,
+        "loss_finite": true
+      }
+    ]
+  }
+}

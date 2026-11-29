@@ -36,7 +36,7 @@ from torch.optim.lr_scheduler import MultiStepLR
 from torchvision.utils import save_image
 
 from configs import training_fingerprint
-from innovations import EarlyStopper, make_loss_fn, spectral_loss
+from innovations import EarlyStopper, fusion_weights, fuse_losses, make_loss_fn, spectral_loss
 from caes import CAESConfig, ConvergenceAwareEarlyStopper
 
 # platform/ 作为「共享能力库」的根目录注入 sys.path。
@@ -351,15 +351,32 @@ class ExperimentRunner:
 
     def _train_step(self, net, opt, d_a, d_b, up1, up2):
         net.train()
+        w_local, w_global = fusion_weights(self.cfg)
+
+        # 三次 loss_fn 各用独立 state，避免相互覆盖，才能分别记录
+        # 局部两项与全局一项的低频/高频原始分量（第三轮敏感性分析）。
+        s_a, s_b, s_up = {}, {}, {}
         pred_a = d_a - net(d_a)
         pred_b = d_b - net(d_b)
-        loss_zs = 0.5 * (self.loss_fn(pred_a, d_b, self.loss_state) + self.loss_fn(pred_b, d_a, self.loss_state))
+        l_a = self.loss_fn(pred_a, d_b, s_a)
+        l_b = self.loss_fn(pred_b, d_a, s_b)
+        loss_zs = 0.5 * (l_a + l_b)
         pred_up = up1 - net(up1)
-        loss_up = self.loss_fn(pred_up, up2, self.loss_state)
-        loss = loss_zs + loss_up
+        loss_up = self.loss_fn(pred_up, up2, s_up)
+        # 默认 1.0/1.0 时与历史 `loss_zs + loss_up` 浮点上完全等价
+        loss = fuse_losses(loss_zs, loss_up, w_local, w_global)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         opt.step()
+
+        st = self.loss_state
+        lows = [s_a.get("l_low", 0.0), s_b.get("l_low", 0.0), s_up.get("l_low", 0.0)]
+        highs = [s_a.get("l_high", 0.0), s_b.get("l_high", 0.0), s_up.get("l_high", 0.0)]
+        st["l_low"] = sum(lows) / 3.0
+        st["l_high"] = sum(highs) / 3.0
+        st["l_low_zs"], st["l_high_zs"] = (lows[0] + lows[1]) / 2.0, (highs[0] + highs[1]) / 2.0
+        st["l_low_up"], st["l_high_up"] = lows[2], highs[2]
+        st["w_local"], st["w_global"] = w_local, w_global
         return float(loss.detach()), float(loss_zs.detach()), float(loss_up.detach())
 
     def _save_ckpt(self, net, opt, sched, idx, name, step, extra: dict | None = None) -> None:
@@ -781,10 +798,25 @@ class ExperimentRunner:
             "gpu_mem_reserved_mb": round(reserve, 1) if reserve is not None else None,
             "gpu_peak_alloc_mb": round(torch_peak, 1) if torch_peak is not None else None,
             "eta_s": round(avg_iter * remaining_iters + 2.0 * max(0, total - done_images - 1), 1),
+            # alpha/beta = 低/高频权重（实验 A，历史字段名保持不变）
             "alpha": self.cfg["loss"]["alpha"],
             "beta": self.cfg["loss"]["beta"],
+            # w_local/w_global = 局部/全局融合权重（实验 B，本轮新增）
+            "w_local": self.loss_state.get("w_local", 1.0),
+            "w_global": self.loss_state.get("w_global", 1.0),
+            # 原始频域分量（三次调用均值）与局部/全局各自的分量
             "l_low": round(self.loss_state.get("l_low", 0.0), 6),
             "l_high": round(self.loss_state.get("l_high", 0.0), 6),
+            "l_low_zs": round(self.loss_state.get("l_low_zs", 0.0), 6),
+            "l_high_zs": round(self.loss_state.get("l_high_zs", 0.0), 6),
+            "l_low_up": round(self.loss_state.get("l_low_up", 0.0), 6),
+            "l_high_up": round(self.loss_state.get("l_high_up", 0.0), 6),
+            # 实际加权后的低频/高频损失，避免只记录总 Loss
+            "loss_low_weighted": round(self.loss_state.get("l_low", 0.0) * self.cfg["loss"]["alpha"], 6),
+            "loss_high_weighted": round(self.loss_state.get("l_high", 0.0) * self.cfg["loss"]["beta"], 6),
+            # 局部/全局原始损失各自被权重放大后的值（原始值见 loss_zs / loss_up）
+            "loss_local_weighted": round(loss_zs * self.loss_state.get("w_local", 1.0), 6),
+            "loss_global_weighted": round(loss_up * self.loss_state.get("w_global", 1.0), 6),
         }
         if probe_psnr is not None:
             # 诊断字段：需要干净参考，正式推理场景不存在，仅供分析使用

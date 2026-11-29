@@ -339,6 +339,30 @@ def api_compare(exp_id: str):
     return rpt.compare(exp, _paper_results(exp))
 
 
+@app.get("/api/papers/{paper_id}/chart")
+def api_paper_chart(paper_id: str, kind: str = "loss", fmt: str = "png"):
+    """论文级图表：第三轮损失敏感性总览，数据源为真实实验聚合 JSON。"""
+    from visualization import charts
+
+    p = service.get_paper(paper_id)
+    base = Path(p["_dir"])
+    if fmt not in ("png", "svg", "pdf"):
+        raise HTTPException(400, "只支持 png/svg/pdf")
+    if kind != "loss":
+        raise HTTPException(400, "未知图表类型")
+    src = base / "reports" / "loss_sensitivity_analysis.json"
+    if not src.exists():
+        raise HTTPException(404, "缺少 loss_sensitivity_analysis.json，请先运行分析脚本")
+    analysis = json.loads(src.read_text(encoding="utf-8"))
+    out = base / "reports" / "charts" / f"loss_sensitivity.{fmt}"
+    try:
+        charts.plot_loss_sensitivity(analysis, out, fmt)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    media = {"png": "image/png", "svg": "image/svg+xml", "pdf": "application/pdf"}[fmt]
+    return FileResponse(out, media_type=media, filename=f"{paper_id}_loss_sensitivity.{fmt}")
+
+
 @app.get("/api/experiments/{exp_id}/chart")
 def api_chart(exp_id: str, kind: str = "metrics", fmt: str = "png"):
     from visualization import charts

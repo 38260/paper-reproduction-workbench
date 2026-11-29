@@ -1,0 +1,75 @@
+{
+  "status": "completed",
+  "created_at": "2026-11-28 22:28:46",
+  "pid": null,
+  "config_hash": "44a0820423df23d1",
+  "device": "cuda:0",
+  "started_at": "2026-11-28 22:28:52",
+  "total_images": 1,
+  "completed_images": [
+    "kodim01.png"
+  ],
+  "error": null,
+  "message": "实验完成",
+  "attempt": 1,
+  "updated_at": "2026-11-28 22:29:17",
+  "current_image": "kodim01.png",
+  "current_step": 1200,
+  "max_step": 1200,
+  "progress": 1.0,
+  "elapsed_seconds": 48.7644784450531,
+  "eta_seconds": 0.0,
+  "iter_ms": 17.53,
+  "last_loss": 0.440813,
+  "peak_gpu_mem_mb": 181.0,
+  "latest_checkpoint": "checkpoints\\ckpt_img000_step01200.pt",
+  "checkpoints": {
+    "count": 3,
+    "latest": "ckpt_img000_step01200.pt",
+    "total_bytes": 4648239,
+    "entries": [
+      {
+        "name": "ckpt_img000_step01000.pt",
+        "image_index": 0,
+        "step": 1000,
+        "config_hash": "44a0820423df23d1",
+        "sha256": "607b8902a51eb0867cd031368eef58aa920c3194fe133784aa08894e3566c8b9",
+        "bytes": 1549413,
+        "created_at": "2026-11-28 22:29:13"
+      },
+      {
+        "name": "ckpt_img000_step01100.pt",
+        "image_index": 0,
+        "step": 1100,
+        "config_hash": "44a0820423df23d1",
+        "sha256": "39ff0911e427317e01398b1cb21de9244f862c8c7fcbb84668f287538061bc27",
+        "bytes": 1549413,
+        "created_at": "2026-11-28 22:29:15"
+      },
+      {
+        "name": "ckpt_img000_step01200.pt",
+        "image_index": 0,
+        "step": 1200,
+        "config_hash": "44a0820423df23d1",
+        "sha256": "c704ecd0cfba8221fe3e9cfa3669022957cc9111a537349a59d37d7a860701d0",
+        "bytes": 1549413,
+        "created_at": "2026-11-28 22:29:17"
+      }
+    ]
+  },
+  "peak_gpu_card_mb": 1532.3,
+  "finished_at": "2026-11-28 22:29:17",
+  "summary": {
+    "count": 1,
+    "avg_psnr_final": 27.5027,
+    "avg_psnr_noisy": 20.2942,
+    "avg_ssim_final": 0.8256,
+    "avg_time_s": 23.73,
+    "total_time_s": 23.7,
+    "avg_steps": 1200.0,
+    "early_stopped_count": 0,
+    "peak_mem_mb": 181.0,
+    "params": 126195,
+    "images_total": 1
+  }
+}

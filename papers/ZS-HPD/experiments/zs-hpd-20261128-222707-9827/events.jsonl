@@ -1,0 +1,5 @@
+{"ts": "2026-11-28 22:27:12", "type": "start", "message": "实验启动，共 1 张图片，设备 cuda:0"}
+{"ts": "2026-11-28 22:27:16", "type": "control", "message": "收到控制命令：pause"}
+{"ts": "2026-11-28 22:27:22", "type": "start", "message": "实验启动，共 1 张图片，设备 cuda:0"}
+{"ts": "2026-11-28 22:27:23", "type": "resume", "message": "断点恢复：ckpt_img000_step00111.pt @ step 111"}
+{"ts": "2026-11-28 22:27:51", "type": "completed", "message": "实验完成，平均 PSNR 27.0120 dB"}

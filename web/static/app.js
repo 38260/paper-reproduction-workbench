@@ -191,6 +191,7 @@ async function router() {
     else if (normalized === 'history') await renderHistory();
     else if (normalized === 'results') await renderResults(q.exp || S.expId);
     else if (normalized === 'innovation') await renderInnovation();
+    else if (normalized === 'loss') await renderLossSensitivity();
     else await renderOverview();
   } catch (e) {
     $('#main').innerHTML = `<div class="card"><div class="card-b"><b>页面加载失败</b><div class="muted" style="margin-top:6px">${esc(e.message)}</div></div></div>`;
@@ -1566,6 +1567,360 @@ async function renderInnovation() {
     </div>
     <div class="card-foot">按 ROADMAP：先在 Kodak24 上验证创新点，至少一个通过有效性判据后再用 McMaster18 σ=25 做外部复核；目前 ③ 未通过，复核不触发。</div>
   </div>`;
+}
+
+/* ------------------------------------------------------------ 损失函数敏感性分析（第三轮） */
+const LOSS_TAG_PALETTE = {
+  A0: '#2f6fed', A1: '#0f9b8e', A2: '#e8833a', A3: '#7a5af8', A4: '#c0392b', A5: '#2b8a3e',
+  B0: '#2f6fed', B1: '#0f9b8e', B2: '#e8833a', B3: '#7a5af8', B4: '#c0392b',
+};
+const LOSS_LEVEL_PALETTE = { 10: '#2f6fed', 25: '#0f9b8e', 50: '#e8833a' };
+
+function lossCaseBadge(c) {
+  if (c === 'C') return '<span class="tag ok">情形 C · 建议进入自适应研究</span>';
+  if (c === 'B') return '<span class="tag blue">情形 B · 仅超参数优化空间</span>';
+  if (c === 'D') return '<span class="tag warn">情形 D · 提升集中于少数图</span>';
+  if (c === 'A') return '<span class="tag gray">情形 A · 默认已接近最优</span>';
+  return '<span class="tag gray">待判定</span>';
+}
+function lossDeltaHtml(v, digits = 4) {
+  if (v === null || v === undefined || !Number.isFinite(Number(v))) return '<span class="muted">—</span>';
+  const n = Number(v);
+  const col = n < 0 ? 'var(--bad)' : n > 0 ? 'var(--ok)' : 'inherit';
+  return '<span style="color:' + col + ';white-space:nowrap">' + (n >= 0 ? '+' : '') + n.toFixed(digits) + ' dB</span>';
+}
+function lossBar(v, maxAbs) {
+  if (v === null || v === undefined || !Number.isFinite(Number(v))) return '';
+  const n = Number(v), w = maxAbs > 0 ? Math.min(100, Math.abs(n) / maxAbs * 100) : 0;
+  const col = n < 0 ? '#d05a4d' : '#2f8f6b';
+  return '<div style="display:flex;align-items:center;gap:6px;justify-content:flex-end">'
+    + '<div style="width:70px;height:6px;background:#eef1f6;border-radius:3px;overflow:hidden;position:relative">'
+    + '<div style="position:absolute;top:0;bottom:0;width:' + w.toFixed(1) + '%;background:' + col + ';'
+    + (n < 0 ? 'right:0' : 'left:0') + '"></div></div></div>';
+}
+
+async function renderLossSensitivity() {
+  let a = null;
+  try {
+    a = await api(`/api/papers/${S.paperId}/files/reports/loss_sensitivity_analysis.json`);
+  } catch (err) { a = null; }
+
+  const levels = (a && Array.isArray(a.levels_present)) ? a.levels_present.map(String) : [];
+  const dirKeys = a && a.directions ? Object.keys(a.directions) : [];
+  if (!a || !levels.length || !dirKeys.length) {
+    $('#main').innerHTML = `
+      <div class="page-head"><div><h1>损失敏感性</h1><div class="sub">第三轮 · 低成本敏感性分析，先发现规律再决定是否设计自适应机制</div></div></div>
+      <div class="card"><div class="card-b"><div class="empty">尚无真实实验汇总数据。请先运行 <code>tools/run_loss_sensitivity.py</code> 与 <code>tools/analyze_loss_sensitivity.py</code>。</div></div></div>`;
+    return;
+  }
+
+  let dirKey = (S.lossDir && a.directions[S.lossDir]) ? S.lossDir : dirKeys[0];
+  const d = a.directions[dirKey];
+  const availLevels = Object.keys(d.by_level);
+  let lvKey = (S.lossLevel && d.by_level[String(S.lossLevel)]) ? String(S.lossLevel)
+    : (availLevels.includes('25') ? '25' : availLevels[0]);
+  const L = d.by_level[lvKey];
+  const rows = L.rows || [];
+  const images = a.image_names || [];
+  const defTag = d.default_tag;
+  const isSpectral = dirKey === 'spectral';
+  const weightLabel = (r) => isSpectral
+    ? fmtFixed(r.lambda_low, 2) + ' / ' + fmtFixed(r.lambda_high, 2)
+    : fmtFixed(r.local_weight, 2) + ' / ' + fmtFixed(r.global_weight, 2);
+  const weightHead = isSpectral ? 'λ_low / λ_high' : '局部 / 全局权重';
+  const maxAbsDelta = Math.max(0.0001, ...rows.map((r) => Math.abs(r.delta_psnr_vs_default || 0)));
+
+  // ---- 情形判定卡 ----
+  const verdictRows = dirKeys.map((k) => {
+    const v = a.directions[k].verdict;
+    return '<tr><td style="white-space:nowrap">' + esc(k === 'spectral' ? '实验 A · 频谱权重' : '实验 B · 融合权重')
+      + '</td><td>' + lossCaseBadge(v.case) + '</td>'
+      + '<td class="num">' + fmtFixed(v.max_oracle_potential_db, 4) + '</td>'
+      + '<td class="num">' + fmtFixed(v.max_gain_over_default_db, 4) + '</td>'
+      + '<td>' + esc((v.best_tags_across_levels || []).join(', ') || '—') + '</td>'
+      + '<td class="muted" style="font-size:11.5px">' + esc(v.reason) + '</td></tr>';
+  }).join('');
+
+  // ---- 权重表 ----
+  const weightRows = rows.map((r) => {
+    const isDef = r.tag === defTag, isBest = r.tag === L.best_fixed.tag;
+    return '<tr' + (isBest ? ' style="background:rgba(47,111,237,.045)"' : '') + '>'
+      + '<td><b>' + esc(r.tag) + '</b>' + (isDef ? ' <span class="tag gray">默认</span>' : '')
+      + (isBest ? ' <span class="tag blue">本档最佳</span>' : '') + '</td>'
+      + '<td class="num">' + weightLabel(r) + '</td>'
+      + '<td class="num">' + fmtFixed(r.avg_psnr, 4) + '</td>'
+      + '<td class="num">' + fmtFixed(r.avg_ssim, 4) + '</td>'
+      + '<td class="num">' + lossDeltaHtml(r.delta_psnr_vs_default) + '</td>'
+      + '<td>' + lossBar(r.delta_psnr_vs_default, maxAbsDelta) + '</td>'
+      + '<td class="num">' + (r.total_time_s != null ? fmtFixed(r.total_time_s, 1) + 's' : '—') + '</td>'
+      + '<td>' + (r.shared_with ? '<span class="muted" style="font-size:11px">共享 A0</span>' : '') + '</td></tr>';
+  }).join('');
+
+  // ---- PSNR / SSIM 曲线：x = 配置序号，每个噪声档一条线 ----
+  const curveSeries = (key) => levels.filter((lv) => d.by_level[lv]).map((lv) => {
+    const rr = d.by_level[lv].rows || [];
+    const idx = {};
+    d.tag_order.forEach((t, i) => { idx[t] = i; });
+    const pts = rr.filter((r) => Number.isFinite(Number(r[key])))
+      .map((r) => [idx[r.tag] ?? 0, Number(r[key])]);
+    pts.sort((p, q) => p[0] - q[0]);
+    return { name: 'σ=' + lv, color: LOSS_LEVEL_PALETTE[lv] || '#7a869a', points: pts };
+  }).filter((s) => s.points.length);
+  const psnrChart = lineChart({ height: 190, series: curveSeries('avg_psnr'), yFmt: (v) => fmtFixed(v, 2) });
+  const ssimChart = lineChart({ height: 190, series: curveSeries('avg_ssim'), yFmt: (v) => fmtFixed(v, 3) });
+  const tagAxis = d.tag_order.map((t, i) => i + '=' + t).join(' · ');
+
+  // ---- 跨噪声对比表 ----
+  const bestPerLevel = {};
+  levels.forEach((lv) => {
+    const rr = (d.by_level[lv] || {}).rows || [];
+    if (rr.length) bestPerLevel[lv] = rr.reduce((x, y) => (y.avg_psnr > x.avg_psnr ? y : x)).tag;
+  });
+  const crossRows = d.cross_noise.map((r) => '<tr><td><b>' + esc(r.tag) + '</b></td>'
+    + levels.map((lv) => {
+      const v = r.psnr_by_level[lv];
+      const mark = bestPerLevel[lv] === r.tag ? ' style="font-weight:700;color:var(--ok)"' : '';
+      return '<td class="num"' + mark + '>' + (v != null ? fmtFixed(v, 4) : '—') + '</td>';
+    }).join('')
+    + '<td class="num">' + (r.psnr_by_level[lvKey] != null ? fmtFixed(r.psnr_by_level[lvKey], 4) : '—') + '</td></tr>').join('');
+
+  // ---- 逐图最优权重热力图 ----
+  const heatRows = d.heatmap.map((h) => '<tr><td>' + esc(String(h.image).replace('.png', '')) + '</td>'
+    + levels.map((lv) => {
+      const c = h.by_level[lv];
+      if (!c) return '<td class="muted">—</td>';
+      const col = LOSS_TAG_PALETTE[c.best_tag] || '#7a869a';
+      const dv = c.delta;
+      return '<td style="background:' + col + '1c;color:' + col + ';font-weight:600;font-size:11.5px;text-align:center">'
+        + esc(c.best_tag) + '<div style="font-weight:400;font-size:10px;opacity:.85">'
+        + (dv != null ? (dv >= 0 ? '+' : '') + dv.toFixed(3) + ' dB' : '—') + '</div></td>';
+    }).join('') + '</tr>').join('');
+
+  // ---- 逐图 ΔPSNR（最佳固定 vs 默认）----
+  const perImgMax = Math.max(0.0001, ...L.per_image.map((p) => Math.abs(p.delta_best_fixed_vs_default || 0)));
+  const perImgRows = L.per_image.map((p) => '<tr><td>' + esc(String(p.image).replace('.png', '')) + '</td>'
+    + '<td class="num">' + fmtFixed(p.default_psnr, 4) + '</td>'
+    + '<td class="num">' + fmtFixed(p.best_fixed_psnr, 4) + '</td>'
+    + '<td class="num">' + lossDeltaHtml(p.delta_best_fixed_vs_default) + '</td>'
+    + '<td>' + lossBar(p.delta_best_fixed_vs_default, perImgMax) + '</td>'
+    + '<td>' + esc(p.best_tag) + '</td></tr>').join('');
+
+  // ---- Oracle 对比 ----
+  const oracleRows = levels.filter((lv) => d.by_level[lv]).map((lv) => {
+    const s = d.by_level[lv], o = s.oracle;
+    return '<tr><td>σ=' + lv + '</td>'
+      + '<td class="num">' + fmtFixed(s.default.avg_psnr, 4) + '</td>'
+      + '<td class="num">' + fmtFixed(s.best_fixed.avg_psnr, 4) + ' <span class="tag blue">' + esc(s.best_fixed.tag) + '</span></td>'
+      + '<td class="num">' + fmtFixed(o.avg_psnr, 4) + '</td>'
+      + '<td class="num">' + lossDeltaHtml(o.potential_db) + '</td>'
+      + '<td class="num">' + (o.dominant_ratio * 100).toFixed(1) + '%</td>'
+      + '<td>' + esc(o.dominant_tag || '—') + '</td></tr>';
+  }).join('');
+  const o = L.oracle;
+  const oracleCards = `
+    <div class="grid g3" style="margin-bottom:12px">
+      <div class="card" style="margin-bottom:0"><div class="card-b" style="padding:14px">
+        <div class="muted" style="font-size:11.5px">默认 ${esc(defTag)}</div>
+        <div style="font-size:24px;font-weight:700;margin-top:4px">${fmtFixed(L.default.avg_psnr, 4)}</div>
+        <div class="muted" style="font-size:11px">dB · 原论文固定权重</div></div></div>
+      <div class="card" style="margin-bottom:0"><div class="card-b" style="padding:14px">
+        <div class="muted" style="font-size:11.5px">全局最佳固定 ${esc(L.best_fixed.tag)}</div>
+        <div style="font-size:24px;font-weight:700;margin-top:4px">${fmtFixed(L.best_fixed.avg_psnr, 4)}</div>
+        <div class="muted" style="font-size:11px">dB · 可实现的上界</div></div></div>
+      <div class="card" style="margin-bottom:0"><div class="card-b" style="padding:14px">
+        <div class="muted" style="font-size:11.5px">逐图 Oracle（离线，不可实现）</div>
+        <div style="font-size:24px;font-weight:700;margin-top:4px">${fmtFixed(o.avg_psnr, 4)}</div>
+        <div class="muted" style="font-size:11px">自适应潜力 ${lossDeltaHtml(o.potential_db)}</div></div></div>
+    </div>`;
+
+  // ---- 局部 / 全局损失曲线 ----
+  const defRow = rows.find((r) => r.tag === defTag) || rows[0];
+  const curve = (defRow && defRow.curve) || [];
+  const lossComponentChart = lineChart({
+    height: 185,
+    series: [
+      { name: '局部 loss_zs', color: '#2f6fed', points: curve.map((p) => [p.step, p.loss_zs]) },
+      { name: '全局 loss_up', color: '#e8833a', points: curve.map((p) => [p.step, p.loss_up]) },
+    ],
+    yFmt: (v) => fmtFixed(v, 3),
+  });
+  const ratioCurve = L.ratio_global_over_local_curve || [];
+  const ratioChart = lineChart({
+    height: 165,
+    series: [{ name: '全局/局部损失比', color: '#7a5af8', points: ratioCurve.map((p) => [p.step, p.ratio]) }],
+    yFmt: (v) => fmtFixed(v, 3),
+  });
+  const ratioRows = rows.map((r) => '<tr><td>' + esc(r.tag) + '</td><td class="num">'
+    + weightLabel(r) + '</td><td class="num">'
+    + fmtFixed((r.loss_stats || {}).ratio_global_over_local, 4) + '</td><td class="num">'
+    + fmtFixed((r.loss_stats || {}).loss_low_weighted, 5) + '</td><td class="num">'
+    + fmtFixed((r.loss_stats || {}).loss_high_weighted, 5) + '</td></tr>').join('');
+
+  // ---- 代表图片对比 ----
+  const rep = (a.representative || {})[dirKey];
+  let repHtml = '<div class="empty">代表图片数据尚未生成</div>';
+  if (rep && rep.default_exp_id && rep.best_exp_id) {
+    const stem = String(rep.image).replace('.png', '');
+    const img = (id, label, ps) => '<div><div class="muted" style="font-size:11.5px;margin-bottom:6px">'
+      + esc(label) + ' · ' + fmtFixed(ps, 4) + ' dB</div>'
+      + '<img src="/api/experiments/' + esc(id) + '/assets/denoised/' + esc(stem)
+      + '.png" alt="' + esc(label) + '" style="width:100%;border-radius:8px;border:1px solid var(--line);display:block"></div>';
+    const tagRows = (rep.per_tag_psnr || []).map((p) => '<tr><td>' + esc(p.tag) + '</td><td class="num">'
+      + fmtFixed(p.psnr, 4) + '</td></tr>').join('');
+    repHtml = '<div class="grid g2" style="margin-bottom:12px">'
+      + img(rep.default_exp_id, '默认 ' + rep.default_tag, rep.default_psnr)
+      + img(rep.best_exp_id, '最佳固定 ' + rep.best_fixed_tag, rep.best_fixed_psnr)
+      + '</div><table><thead><tr><th>配置</th><th>' + esc(rep.image) + ' PSNR</th></tr></thead><tbody>'
+      + tagRows + '</tbody></table>';
+  }
+
+  const dirTabs = dirKeys.map((k) => '<button class="btn' + (k === dirKey ? ' primary' : '')
+    + '" data-loss-dir="' + k + '" style="padding:6px 13px;font-size:12px">'
+    + esc(a.directions[k].label) + '</button>').join('');
+  const lvTabs = levels.map((lv) => '<button class="btn' + (lv === lvKey ? ' primary' : '')
+    + '" data-loss-level="' + lv + '" style="padding:6px 13px;font-size:12px">σ=' + lv + '</button>').join('');
+
+  $('#main').innerHTML = `
+  <div class="page-head">
+    <div><h1>损失敏感性</h1><div class="sub">第三轮 · 先发现真实规律，再决定是否设计自适应权重机制；数值全部来自本地真实训练记录</div></div>
+    <div class="head-actions">
+      <a class="btn" href="/api/papers/${S.paperId}/files/reports/loss_adaptive_potential.md" target="_blank">自适应潜力报告 ↗</a>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-b" style="padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <span class="tag ${a.n_experiments_completed >= a.n_experiments_expected ? 'ok' : 'blue'}">
+        真实实验 ${a.n_experiments_completed} / ${a.n_experiments_expected} 组</span>
+      <span class="muted" style="font-size:12px">已完成噪声档：${levels.map((x) => 'σ=' + x).join(' / ')}</span>
+      <span class="faint">|</span>
+      <span class="muted" style="font-size:12px">${esc(a.method || '')}</span>
+      <span class="muted" style="margin-left:auto;font-size:11.5px">数据源 ${esc(a.source || '')}</span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h">情形判定 <span class="hint">按方案 A/B/C/D 预设门槛，由真实结果数据驱动</span></div>
+    <div class="card-b flush"><table>
+      <thead><tr><th>方向</th><th>裁定</th><th>最大 Oracle 潜力</th><th>最佳固定 vs 默认最大增益</th><th>跨噪声最佳配置</th><th style="min-width:230px">理由</th></tr></thead>
+      <tbody>${verdictRows}</tbody></table></div>
+    <div class="card-foot">本轮不实现自适应算法。只有情形 C 才值得进入下一阶段；Oracle 是逐图事后挑最优，仅用于估计潜力，不是可实现的算法结果。</div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-b" style="padding:12px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="muted" style="font-size:12px;margin-right:4px">方向</span>${dirTabs}
+      <span style="width:14px"></span>
+      <span class="muted" style="font-size:12px;margin-right:4px">噪声档</span>${lvTabs}
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card" style="margin-bottom:0">
+      <div class="card-h">权重表 · σ=${lvKey} <span class="hint">${esc(d.label)}，权重和恒为 ${isSpectral ? '1.5' : '2'}</span></div>
+      <div class="card-b flush"><table>
+        <thead><tr><th>配置</th><th>${weightHead}</th><th>平均 PSNR</th><th>平均 SSIM</th><th style="white-space:nowrap">ΔPSNR vs ${esc(defTag)}</th><th></th><th>耗时</th><th></th></tr></thead>
+        <tbody>${weightRows}</tbody></table></div>
+      <div class="card-foot">默认 ${esc(defTag)} = ${fmtFixed(L.default.avg_psnr, 4)} dB；本档最佳固定 ${esc(L.best_fixed.tag)} = ${fmtFixed(L.best_fixed.avg_psnr, 4)} dB（${lossDeltaHtml(L.gain_best_over_default_db)}）。B0 与 A0 共享同一份 Baseline，不重复训练。</div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-h">跨噪声对比 <span class="hint">同一配置在不同噪声强度下的 PSNR</span></div>
+      <div class="card-b flush"><table>
+        <thead><tr><th>配置</th>${levels.map((lv) => '<th>σ=' + lv + '</th>').join('')}<th>当前档 σ=${lvKey}</th></tr></thead>
+        <tbody>${crossRows}</tbody></table></div>
+      <div class="card-foot">绿色加粗为该噪声档下的最佳配置；若各档最佳配置相同，说明权重偏好与噪声强度无关。</div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card" style="margin-bottom:0">
+      <div class="card-h">PSNR 敏感性曲线 <span class="hint">横轴 = 权重配置序号</span></div>
+      <div class="card-b">${psnrChart}</div>
+      <div class="card-foot">${esc(tagAxis)}</div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-h">SSIM 敏感性曲线 <span class="hint">与 PSNR 曲线对照，避免只看单一指标</span></div>
+      <div class="card-b">${ssimChart}</div>
+      <div class="card-foot">${esc(tagAxis)}</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h">逐图最优权重热力图 <span class="hint">Oracle：每张图事后挑最佳候选权重，仅用于估计自适应空间</span></div>
+    <div class="card-b flush"><table>
+      <thead><tr><th>图片</th>${levels.map((lv) => '<th>σ=' + lv + ' 最优配置 / Δ vs 默认</th>').join('')}</tr></thead>
+      <tbody>${heatRows}</tbody></table></div>
+    <div class="card-foot">颜色代表该图最优的权重配置。若绝大多数格子都是同一个 tag，说明图片间差异不足以支持自适应机制；若分布分散且 Oracle 潜力 ≥ +0.1 dB，才属于情形 C。</div>
+  </div>
+
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card" style="margin-bottom:0">
+      <div class="card-h">ΔPSNR 逐图核查 · σ=${lvKey} <span class="hint">最佳固定权重 vs 默认，检查是否由少数图贡献</span></div>
+      <div class="card-b flush"><table>
+        <thead><tr><th>图片</th><th>默认</th><th>最佳固定</th><th>ΔPSNR</th><th></th><th>该图最优</th></tr></thead>
+        <tbody>${perImgRows}</tbody></table></div>
+      <div class="card-foot">逐图中位差 ${fmtFixed(o.median_delta_best_fixed_vs_default, 4)} dB；前两张正贡献占比 ${o.top2_positive_share != null ? (o.top2_positive_share * 100).toFixed(1) + '%' : '—'}。对应情形 D 的核查门槛。</div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-h">Oracle 自适应潜力 <span class="hint">σ=${lvKey}</span></div>
+      <div class="card-b">${oracleCards}
+        <table style="margin-top:4px"><thead><tr><th>噪声档</th><th>默认</th><th>最佳固定</th><th>逐图 Oracle</th><th>潜力</th><th>最优众数占比</th><th>众数配置</th></tr></thead>
+        <tbody>${oracleRows}</tbody></table>
+      </div>
+      <div class="card-foot"><b>自适应潜力 = 逐图最优权重的平均 PSNR − 全局最佳固定权重的平均 PSNR</b>。差距很小说明自适应机制可能没有足够空间，避免重演 CAES 被简单固定策略替代。</div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card" style="margin-bottom:0">
+      <div class="card-h">局部 / 全局损失曲线 <span class="hint">默认配置 ${esc(defTag)} 的真实分项记录</span></div>
+      <div class="card-b">${lossComponentChart}</div>
+      <div class="card-foot">改变融合权重不改变两项原始损失，只改变加权总损失；曲线来自 metrics.jsonl 按 step 跨图平均。</div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="card-h">全局 / 局部损失比 <span class="hint">随迭代的变化趋势</span></div>
+      <div class="card-b">${ratioChart}</div>
+      <div class="card-foot">比值 = loss_up / loss_zs，来自真实分项损失，非模拟。</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h">分项损失统计 · σ=${lvKey} <span class="hint">低频 / 高频加权损失与局部 / 全局原始损失比</span></div>
+    <div class="card-b flush"><table>
+      <thead><tr><th>配置</th><th>${weightHead}</th><th>全局/局部原始损失比</th><th>低频加权损失</th><th>高频加权损失</th></tr></thead>
+      <tbody>${ratioRows}</tbody></table></div>
+    <div class="card-foot">每个实验的 metrics.jsonl 均记录 l_low / l_high 原始分量与加权分量；本轮权重敏感性无需额外梯度范数诊断即可判定。</div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h">代表图片对比 <span class="hint">${rep ? esc(rep.image) + ' · 两个权重差异最明显的一张' : '待数据完整'}</span></div>
+    <div class="card-b">${repHtml}</div>
+    <div class="card-foot">图片来自实验目录 outputs/denoised，通过工作台资产接口读取；不使用任何模拟或合成图。</div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">报告与原始数据</div>
+    <div class="card-b">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn" href="/api/papers/${S.paperId}/files/reports/loss_spectral_report.md" target="_blank">频谱损失敏感性报告 ↗</a>
+        <a class="btn" href="/api/papers/${S.paperId}/files/reports/loss_fusion_report.md" target="_blank">局部—全局融合敏感性报告 ↗</a>
+        <a class="btn" href="/api/papers/${S.paperId}/files/reports/loss_adaptive_potential.md" target="_blank">自适应潜力评估报告 ↗</a>
+        <a class="btn" href="/api/papers/${S.paperId}/files/reports/loss_sensitivity_results.json" target="_blank">原始结果 JSON ↗</a>
+        <a class="btn" href="/api/papers/${S.paperId}/files/reports/loss_sensitivity_analysis.json" target="_blank">聚合分析 JSON ↗</a>
+      </div>
+      <div class="muted" style="font-size:11.5px;margin-top:12px;line-height:1.7">
+        统一条件：Kodak24 前 6 张 / CenterCrop 256 / seed=1234 / 1500 iter；CNN、局部与全局采样、优化器、调度、噪声、初始化、评价口径一致；关闭 CAES / SDGS。
+        保留 CAES 与 SDGS 历史结论，不覆盖原始 Baseline。生成时间 ${esc(a.generated_at)}。
+      </div>
+    </div>
+  </div>`;
+
+  $$('#main [data-loss-dir]').forEach((b) => {
+    b.onclick = () => { S.lossDir = b.dataset.lossDir; S.lossLevel = null; renderLossSensitivity().catch(() => {}); };
+  });
+  $$('#main [data-loss-level]').forEach((b) => {
+    b.onclick = () => { S.lossLevel = b.dataset.lossLevel; renderLossSensitivity().catch(() => {}); };
+  });
 }
 
 /* ------------------------------------------------------------ 轮询 */

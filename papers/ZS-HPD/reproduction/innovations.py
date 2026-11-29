@@ -135,6 +135,33 @@ def make_loss_fn(cfg: dict) -> Callable:
     raise ValueError(f"未知 spectral_weight 策略: {pol}")
 
 
+# ---------------- 局部 / 全局损失融合（第三轮敏感性分析） ----------------
+
+def fusion_weights(cfg: dict) -> tuple[float, float]:
+    """读取 [loss] 的局部/全局融合权重，默认 1.0/1.0（与历史 Baseline 逐位一致）。
+
+    命名说明：用户方案实验 B 里的 alpha/beta 对应这里的 local_weight/global_weight；
+    [loss] 里已有的 alpha/beta 是实验 A 的低频/高频权重，两者互不覆盖。
+    """
+    from configs import LOSS_FUSION_DEFAULTS
+
+    loss_cfg = cfg.get("loss") or {}
+    return (
+        float(loss_cfg.get("local_weight", LOSS_FUSION_DEFAULTS["local_weight"])),
+        float(loss_cfg.get("global_weight", LOSS_FUSION_DEFAULTS["global_weight"])),
+    )
+
+
+def fuse_losses(loss_local: torch.Tensor, loss_global: torch.Tensor,
+                w_local: float, w_global: float) -> torch.Tensor:
+    """L_total = w_local * L_local + w_global * L_global。
+
+    权重为 0 时对应分支仍会被计算（保留原始数值用于诊断），但不产生梯度贡献。
+    默认 1.0/1.0 时退化为历史的 `loss_local + loss_global`，浮点上完全等价。
+    """
+    return w_local * loss_local + w_global * loss_global
+
+
 class EarlyStopper:
     """[legacy] 基于平滑损失下降速率的早停（默认关闭）。
 

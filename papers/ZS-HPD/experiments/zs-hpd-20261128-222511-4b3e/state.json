@@ -1,0 +1,50 @@
+{
+  "status": "paused",
+  "created_at": "2026-11-28 22:25:11",
+  "pid": 25000,
+  "config_hash": "0579dd5e17c3324e",
+  "device": "cuda:0",
+  "started_at": "2026-11-28 22:25:17",
+  "total_images": 1,
+  "completed_images": [],
+  "error": null,
+  "message": "已暂停，可继续",
+  "attempt": 1,
+  "updated_at": "2026-11-28 22:25:21",
+  "current_image": "kodim01.png",
+  "current_step": 150,
+  "max_step": 1500,
+  "progress": 0.1,
+  "elapsed_seconds": 3.641645669937134,
+  "eta_seconds": 24.3,
+  "iter_ms": 18.01,
+  "last_loss": 0.45365,
+  "peak_gpu_mem_mb": 181.0,
+  "latest_checkpoint": "checkpoints\\ckpt_img000_step00150.pt",
+  "checkpoints": {
+    "count": 2,
+    "latest": "ckpt_img000_step00150.pt",
+    "total_bytes": 3098826,
+    "entries": [
+      {
+        "name": "ckpt_img000_step00100.pt",
+        "image_index": 0,
+        "step": 100,
+        "config_hash": "0579dd5e17c3324e",
+        "sha256": "94ef22c246d3e3fc17fbb4a88424c3bee4dbd60abdf035c2eb74612a680211f0",
+        "bytes": 1549413,
+        "created_at": "2026-11-28 22:25:20"
+      },
+      {
+        "name": "ckpt_img000_step00150.pt",
+        "image_index": 0,
+        "step": 150,
+        "config_hash": "0579dd5e17c3324e",
+        "sha256": "32edfa9127007930bc74a6afe33bb7a9465e50cf27a753ca9ef159e872d0b420",
+        "bytes": 1549413,
+        "created_at": "2026-11-28 22:25:21"
+      }
+    ]
+  },
+  "peak_gpu_card_mb": 1458.8
+}

@@ -12,6 +12,14 @@ CAES 指纹规则（见 innovation3_caes.md）：
 SDGS 指纹规则：
   * 无 [sdgs] 段或 enabled=false → 指纹不变，历史断点全部有效；
   * enabled=true（像素库被改写）→ 把会改变训练样本的字段纳入指纹。
+
+损失权重指纹规则（第三轮敏感性分析）：
+  * [loss] 的 alpha / beta 是「低频 / 高频」权重，本来就在 FINGERPRINT_FIELDS 里；
+  * local_weight / global_weight 是「局部 / 全局」融合权重（本轮新增），
+    采用条件性追加：默认 1.0 / 1.0 时 payload 与历史逐字节一致，
+    只有偏离默认才写入 payload["loss_fusion"]，避免历史断点全部失效。
+  * 注意命名：用户方案里实验 B 的 alpha/beta 对应这里的 local_weight/global_weight；
+    现有 loss.alpha/loss.beta 是实验 A 的低/高频权重，两者互不覆盖。
 """
 
 from __future__ import annotations
@@ -44,6 +52,13 @@ SDGS_DEFAULTS: dict[str, Any] = {
     "oversample": 4,
 }
 
+# 局部 / 全局损失融合权重默认值（单一来源；innovations.py / engine.py 复用）。
+# 不放进 FINGERPRINT_FIELDS，避免改动历史配置的 hash。
+LOSS_FUSION_DEFAULTS: dict[str, float] = {
+    "local_weight": 1.0,
+    "global_weight": 1.0,
+}
+
 DEFAULTS: dict[str, Any] = {
     "paper": {"id": "ZS-HPD"},
     "experiment": {"name": "unnamed", "mode": "quick", "purpose": "", "seed": 1234},
@@ -68,7 +83,15 @@ DEFAULTS: dict[str, Any] = {
         # 因此绝不参与早停决策，也不进训练指纹。
         "probe_psnr_interval": 0,
     },
-    "loss": {"type": "spectral", "alpha": 0.5, "beta": 1.0, "radius_ratio": 0.2, "mask": "soft"},
+    "loss": {
+        "type": "spectral",
+        "alpha": 0.5,           # 低频权重 lambda_low（实验 A）
+        "beta": 1.0,            # 高频权重 lambda_high（实验 A）
+        "radius_ratio": 0.2,
+        "mask": "soft",
+        "local_weight": 1.0,    # 局部损失权重（实验 B，用户方案的 alpha）
+        "global_weight": 1.0,   # 全局损失权重（实验 B，用户方案的 beta）
+    },
     "device": {"type": "auto", "index": 0},
     "checkpoint": {"interval": 100, "keep_last": 3},
     "innovation": {
@@ -165,6 +188,15 @@ def training_fingerprint(cfg: dict) -> str:
         payload["sdgs"] = {
             k: sdgs.get(k, SDGS_DEFAULTS.get(k)) for k in SDGS_FINGERPRINT_FIELDS
         }
+
+    # 条件性追加局部/全局融合权重：默认 1.0/1.0（含老配置无此段）不写入 payload，
+    # 因此历史 hash 逐字节不变；只有显式偏离默认才进指纹。
+    loss_cfg = cfg.get("loss") or {}
+    fusion = {
+        k: float(loss_cfg.get(k, LOSS_FUSION_DEFAULTS[k])) for k in LOSS_FUSION_DEFAULTS
+    }
+    if any(abs(fusion[k] - LOSS_FUSION_DEFAULTS[k]) > 1e-12 for k in LOSS_FUSION_DEFAULTS):
+        payload["loss_fusion"] = fusion
 
     blob = json.dumps(payload, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
