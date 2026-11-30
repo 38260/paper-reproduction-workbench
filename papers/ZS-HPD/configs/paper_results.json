@@ -58,7 +58,7 @@
       "paper_ssim": 0.8506,
       "source": "Table 2",
       "config_note": "已在本仓库复现，见 reports/reproduction_report.md",
-      "matched_experiment": "zs-hpd-20261128-163121-cb48"
+      "matched_experiment": "zs-hpd-20261130-154857-6431"
     },
     {
       "key": "kodak24_poisson_l25",

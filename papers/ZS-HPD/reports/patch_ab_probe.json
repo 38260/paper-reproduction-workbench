@@ -1,0 +1,53 @@
+{
+  "purpose": "归因探针：只改 training.patch_size，量化 A2（论文 4.1 节 patch 7×7 vs 官方 config.toml 9×9）对 Kodak24 泊松 λ=50 的影响",
+  "method": "同一份复现引擎与官方 add_noise；每张图作为单图实验单独运行（idx=0，seed=1234000），两臂之间只有 patch_size 不同，因此按同图配对作差",
+  "condition": {
+    "dataset": "Kodak24",
+    "crop": 256,
+    "noise": "poisson",
+    "level": 50,
+    "max_epoch": 1500,
+    "seed": 1234,
+    "measured_at": "2026-11-30"
+  },
+  "caveat": "探针里每张图都以 index 0 单独跑，噪声抽样与全量实验中该图的抽样不同；因此只使用配对差值，不与全量逐图数值对齐。",
+  "rows": [
+    {
+      "image": "kodim01.png",
+      "noisy_psnr": 20.7748,
+      "patch9_psnr": 27.3039,
+      "patch9_ssim": 0.8153,
+      "patch7_psnr": 27.4929,
+      "patch7_ssim": 0.825,
+      "delta_psnr": 0.189,
+      "delta_ssim": 0.0097
+    },
+    {
+      "image": "kodim13.png",
+      "noisy_psnr": 21.3835,
+      "patch9_psnr": 24.7836,
+      "patch9_ssim": 0.6895,
+      "patch7_psnr": 24.915,
+      "patch7_ssim": 0.7017,
+      "delta_psnr": 0.1314,
+      "delta_ssim": 0.0122
+    },
+    {
+      "image": "kodim24.png",
+      "noisy_psnr": 20.8853,
+      "patch9_psnr": 30.8617,
+      "patch9_ssim": 0.8638,
+      "patch7_psnr": 31.1877,
+      "patch7_ssim": 0.8666,
+      "delta_psnr": 0.326,
+      "delta_ssim": 0.0028
+    }
+  ],
+  "summary": {
+    "n_images": 3,
+    "delta_psnr_mean": 0.2155,
+    "delta_psnr_min": 0.1314,
+    "delta_psnr_max": 0.326,
+    "delta_ssim_mean": 0.0082
+  }
+}

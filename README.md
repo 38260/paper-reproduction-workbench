@@ -148,4 +148,7 @@ SDGS 第一轮按「源码诊断 → 量化 → 最小修复 → 简单对照」
   McMaster18 / SIDD / PolyU / FMD 按 `papers/ZS-HPD/ROADMAP.md` 明确不做，除非创新点验证通过后再做一次 σ=25 外部复核。
 - 论文表 1 与表 7 的 SSIM 自相矛盾，本仓库以表 1 为对比基准（已在 `paper_results.json` 中记录）。
 - 单 seed 复现，未做多 seed 方差统计，因此「差值」只代表一次运行，不能当作显著性结论。
+- **泊松 λ=50 一行的口径与其余五行不同**：该行按论文 4.1 节声明的 `patch 7×7` 运行，其余沿用官方
+  `config.toml` 的 `9×9`。两条完整记录都保留（patch 9 → 29.9745 dB，patch 7 → 30.0768 dB，论文 30.12），
+  差额归因见 `papers/ZS-HPD/reports/patch_ab_probe.json` 与 `documents/implementation_differences.md` A2。
 - 本仓库为公开研究归档；`papers/ZS-HPD/documents/` 内论文原文与补充材料版权归原作者及 CVF 所有，中文译稿与阅读笔记仅供学习研究使用。
