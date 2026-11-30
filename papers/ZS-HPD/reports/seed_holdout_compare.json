@@ -1,0 +1,78 @@
+{
+  "note": "新种子 4567/5678/6789 从未参与调参；噪声实例与主实验完全相同（由 seed=1234 固定生成）。",
+  "old_seeds": [
+    1234,
+    2345,
+    3456
+  ],
+  "new_seeds": [
+    4567,
+    5678,
+    6789
+  ],
+  "old": {
+    "n_images": 6,
+    "images": [
+      "kodim01.png",
+      "kodim02.png",
+      "kodim03.png",
+      "kodim04.png",
+      "kodim05.png",
+      "kodim06.png"
+    ],
+    "baseline": 29.8063,
+    "consensus": 29.9797,
+    "cons_gain": 30.054,
+    "d_cons": 0.1735,
+    "d_cons_gain": 0.2477,
+    "positive_cons": 6,
+    "positive_gain": 6,
+    "worst_cons": 0.1208,
+    "worst_gain": 0.1558,
+    "per_image_d_gain": [
+      0.2295,
+      0.1558,
+      0.2097,
+      0.1839,
+      0.4684,
+      0.239
+    ]
+  },
+  "new": {
+    "n_images": 6,
+    "images": [
+      "kodim01.png",
+      "kodim02.png",
+      "kodim03.png",
+      "kodim04.png",
+      "kodim05.png",
+      "kodim06.png"
+    ],
+    "baseline": 29.8137,
+    "consensus": 29.9968,
+    "cons_gain": 30.0699,
+    "d_cons": 0.1831,
+    "d_cons_gain": 0.2563,
+    "positive_cons": 6,
+    "positive_gain": 6,
+    "worst_cons": 0.1166,
+    "worst_gain": 0.1544,
+    "per_image_d_gain": [
+      0.2264,
+      0.1544,
+      0.225,
+      0.1751,
+      0.517,
+      0.2396
+    ]
+  },
+  "delta_of_delta": {
+    "d_cons": 0.0096,
+    "d_cons_gain": 0.0086
+  },
+  "relative_shift_pct": {
+    "d_cons": 5.5,
+    "d_cons_gain": 3.5
+  },
+  "verdict": "复现成功：新种子的增益方向、量级与旧种子一致"
+}

@@ -1,0 +1,80 @@
+{
+  "baseline_single_run_mean": 29.7843,
+  "run_level_means": [
+    29.769,
+    29.7766,
+    29.8071
+  ],
+  "within_image_seed_std": 0.0578,
+  "across_image_std": 2.2934,
+  "combos": {
+    "K=1": [
+      {
+        "seeds": [
+          1234
+        ],
+        "delta": -0.0153,
+        "positive": 8,
+        "worst": -0.1366
+      },
+      {
+        "seeds": [
+          2345
+        ],
+        "delta": -0.0076,
+        "positive": 12,
+        "worst": -0.2399
+      },
+      {
+        "seeds": [
+          3456
+        ],
+        "delta": 0.0229,
+        "positive": 17,
+        "worst": -0.1355
+      }
+    ],
+    "K=2": [
+      {
+        "seeds": [
+          1234,
+          2345
+        ],
+        "delta": 0.1284,
+        "positive": 24,
+        "worst": 0.0445
+      },
+      {
+        "seeds": [
+          1234,
+          3456
+        ],
+        "delta": 0.1411,
+        "positive": 24,
+        "worst": 0.0865
+      },
+      {
+        "seeds": [
+          2345,
+          3456
+        ],
+        "delta": 0.1385,
+        "positive": 24,
+        "worst": 0.0627
+      }
+    ],
+    "K=3": [
+      {
+        "seeds": [
+          1234,
+          2345,
+          3456
+        ],
+        "delta": 0.1824,
+        "positive": 24,
+        "worst": 0.0939
+      }
+    ]
+  },
+  "caveat": "仅证明增益不依赖特定种子对；不等于用新种子独立复跑完整 K=3 集成。"
+}
