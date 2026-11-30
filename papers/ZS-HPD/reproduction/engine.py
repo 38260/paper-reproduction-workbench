@@ -187,7 +187,17 @@ class ExperimentRunner:
             img = img.convert("RGB")
         t = transforms.ToTensor()(img)
         crop = int(self.cfg["dataset"]["crop"])
-        t = transforms.CenterCrop(size=(crop, crop))(t)
+        h, w = t.shape[-2:]
+        if crop <= 0:
+            # crop=0 表示保留原尺寸（真实照片常小于 256，居中裁剪会补黑边）
+            pass
+        elif min(h, w) >= crop:
+            t = transforms.CenterCrop(size=(crop, crop))(t)
+        else:
+            self.stream(
+                "warning",
+                f"{path.name} 尺寸 {w}x{h} 小于 crop={crop}，按原尺寸处理（不补边）",
+            )
         return t.unsqueeze(0)
 
     # ---------------- 像素库 ----------------
