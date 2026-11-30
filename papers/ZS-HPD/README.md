@@ -151,6 +151,24 @@ cd E:/Paper
 
 阈值文件 `configs/caes_calibrated.json` 由标定脚本生成，不要手改后仍当作「已标定」。
 
+## 真实图片：两种跑法，别混淆
+
+| 目的 | 输入 | 是否加噪 | 能否报 PSNR | 入口 |
+|---|---|---|---|---|
+| 量化评测 / 与论文对齐 | 干净参考图 | **加** σ=25（或其他档） | 能（对干净图算） | `tools/run_arch_suite.py` / 工作台 |
+| 真实去噪 | 用户的含噪照片 | **不加** | 不能（无 GT） | `tools/denoise_real_image.py` |
+
+真实去噪对齐官方 `upstream/denoise_real.py` + `config_real.toml`：patch 7 / M 10 /
+sigma 20（像素库搜索半径，不是噪声强度）/ Adam lr 5e-4 / MultiStepLR[500,1000] / 1500 步。
+
+```bash
+.venv-zshpd/Scripts/python.exe tools/denoise_real_image.py --image test/111.png --out-dir deliverables/real-denoise
+```
+
+输出 `input.png` / `denoised.png` / `diff_x6.png` / `result.json`（噪声估计与平均改动）。
+**注意**：如果输入本身已经很干净，ZS-HPD 会学成近似恒等映射（实测平均改动约 0.9/255），
+这不是失效，而是没有噪声可去；要看去噪能力必须输入真含噪图（高 ISO、暗光、长曝光）。
+
 ## 第四轮：CNN 结构探路（`[arch]` 段）
 
 **问题**：原网络是 7 个连续 3×3 卷积（感受野 15）+ 1×1 输出，只靠局部卷积堆叠建模。
