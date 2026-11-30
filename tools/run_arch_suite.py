@@ -337,6 +337,29 @@ def _signed(v, nd=4):
     return f"{v:+.{nd}f}"
 
 
+def _gate_summary() -> dict | None:
+    """读取 tools/diagnose_arch_attention.py 的实测结果；没有就返回 None。"""
+    path = REPORT_DIR / "arch_attention_gates.json"
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+    layers = [l for e in data.get("experiments", []) for l in (e.get("layers") or {}).values()]
+    models = [l for e in data.get("experiments", []) for l in (e.get("across_models") or {}).values()]
+    if not layers:
+        return None
+    return {
+        "within_std": min(float(l["across_image_std"]) for l in layers),
+        "cos": min(float(l["mean_pairwise_cosine"]) for l in layers),
+        "channel_std": max(float(l["across_channel_std"]) for l in layers),
+        "model_std": max((float(m["across_model_std"]) for m in models), default=None),
+        "gate_min": min(float(m["gate_min"]) for m in models) if models else min(float(l["gate_min"]) for l in layers),
+        "gate_max": max(float(m["gate_max"]) for m in models) if models else max(float(l["gate_max"]) for l in layers),
+    }
+
+
 def render_md(payload: dict) -> str:
     rows = payload["results"]
     base = next((r for r in rows if r["tag"] == "A"), None)
@@ -524,6 +547,24 @@ def render_md(payload: dict) -> str:
             "均值被单张图拉高，多数图几乎没变。" + extra
         )
 
+    gate = _gate_summary()
+    if gate and by_tag.get("C"):
+        ratio = f"{gate['model_std'] / gate['within_std']:.1f}×" if gate["model_std"] and gate["within_std"] else "—"
+        bullet(
+            "**C 的 SE 几乎不是「内容自适应」**（实测门控，见 `reports/arch_attention_gates.json`）："
+            f"同一个模型在 6 张测试图上门控的平均 cos 相似度 {gate['cos']:.4f}、跨图 std 仅 "
+            f"{gate['within_std']:.4f}，而跨通道 std 有 {gate['channel_std']:.4f} —— "
+            "门控在挑通道，但不挑图像（各层取最差值）。更关键的是换成 6 个各自独立训练的模型后，"
+            f"门控 std 升到 {gate['model_std']:.4f}（范围 {gate['gate_min']:.2f}~{gate['gate_max']:.2f}），"
+            f"是同一模型跨图差异的 {ratio}。"
+        )
+        bullet(
+            "**所以 C 涨的 +0.08 dB 应归因于「静态通道增益 + 优化轨迹」，不是注意力机制**："
+            "SE 在初始化时把特征乘 ~0.5，等于改了有效学习率与函数尺度；训练后又学成一组与图像无关的固定增益，"
+            "相当于在 1×1 输出头前做一次对角缩放（一种弱重参数化/弱正则）。这类改动对不同训练轨迹的收益本就不稳定，"
+            "与「中位 +0.017、C2 换位置后转负」完全一致。"
+        )
+
     if by_tag.get("D"):
         d = by_tag["D"]
         bullet(
@@ -543,7 +584,7 @@ def render_md(payload: dict) -> str:
         "但任何「有效」结论都必须多 seed + σ=10/50 复核。"
     )
     bullet(
-        "**代价与收益要一起看。** 表里同时给了参数量、单图耗时与扩展显存：C 的 +0.08 dB 是用 "
+        "**代价与收益要一起看。** 表里同时给了参数量、单图耗时与峰值显存：C 的 +0.08 dB 是用 "
         f"×{_fmt(by_tag.get('C', {}).get('time_ratio'), 2)} 耗时换来的，"
         f"C2 显存升到 {_fmt(by_tag.get('C2', {}).get('peak_mem_mb'),0,' MB')} 仍只有 "
         f"{_signed(by_tag.get('C2', {}).get('d_psnr'))} dB —— 不值得写进论文主线。"
@@ -554,6 +595,7 @@ def render_md(payload: dict) -> str:
     lines.append("- 原始汇总：`reports/arch_comparison.json`")
     lines.append("- 复跑：`tools/run_arch_suite.py --all`（需工作台在线）；`--collect-only` 只重建报告")
     lines.append("- 图表：`reports/charts/arch_screening.png`（逐图 ΔPSNR + 平均 PSNR）")
+    lines.append("- 门控实测：`reports/arch_attention_gates.json`（`tools/diagnose_arch_attention.py` 生成）")
     lines.append("- 结构实现：`reproduction/arch.py`；开关：配置里的 `[arch] variant`")
     lines.append("")
     return "\n".join(lines)

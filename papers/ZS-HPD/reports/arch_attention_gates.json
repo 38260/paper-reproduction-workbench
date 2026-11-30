@@ -1,0 +1,199 @@
+{
+  "generated_at": "2026-11-30 16:44:29",
+  "note": "门控由已训练 checkpoint 在 outputs/noisy 上前向实测；不重训、不改模型。",
+  "experiments": [
+    {
+      "experiment": "zs-hpd-20261130-162414-7f51",
+      "checkpoint": "ckpt_img005_step01500.pt",
+      "images": [
+        "kodim01",
+        "kodim02",
+        "kodim03",
+        "kodim04",
+        "kodim05",
+        "kodim06"
+      ],
+      "positions": [
+        7
+      ],
+      "layers": {
+        "7": {
+          "gate_mean": 0.5173,
+          "gate_min": 0.3524,
+          "gate_max": 0.6624,
+          "channel_mean_abs_dev_from_half": 0.0641,
+          "across_image_std": 0.0095,
+          "across_channel_std": 0.0772,
+          "mean_pairwise_cosine": 0.999503,
+          "top_channels": [
+            [
+              13,
+              0.649
+            ],
+            [
+              8,
+              0.642
+            ],
+            [
+              43,
+              0.641
+            ]
+          ],
+          "bottom_channels": [
+            [
+              23,
+              -0.358
+            ],
+            [
+              45,
+              -0.37
+            ],
+            [
+              26,
+              -0.37
+            ]
+          ]
+        }
+      },
+      "across_models": {
+        "7": {
+          "n_models": 6,
+          "gate_mean": 0.5063,
+          "gate_min": 0.2924,
+          "gate_max": 0.7799,
+          "across_model_std": 0.0706,
+          "across_channel_std": 0.0325,
+          "mean_pairwise_cosine": 0.977853
+        }
+      },
+      "across_models_pairs": [
+        "ckpt_img000_step01500.pt→kodim01",
+        "ckpt_img001_step01500.pt→kodim02",
+        "ckpt_img002_step01500.pt→kodim03",
+        "ckpt_img003_step01500.pt→kodim04",
+        "ckpt_img004_step01500.pt→kodim05",
+        "ckpt_img005_step01500.pt→kodim06"
+      ]
+    },
+    {
+      "experiment": "zs-hpd-20261130-163424-2a92",
+      "checkpoint": "ckpt_img005_step01500.pt",
+      "images": [
+        "kodim01",
+        "kodim02",
+        "kodim03",
+        "kodim04",
+        "kodim05",
+        "kodim06"
+      ],
+      "positions": [
+        4,
+        7
+      ],
+      "layers": {
+        "4": {
+          "gate_mean": 0.5329,
+          "gate_min": 0.3776,
+          "gate_max": 0.7367,
+          "channel_mean_abs_dev_from_half": 0.0592,
+          "across_image_std": 0.0124,
+          "across_channel_std": 0.0654,
+          "mean_pairwise_cosine": 0.999019,
+          "top_channels": [
+            [
+              1,
+              0.675
+            ],
+            [
+              40,
+              0.634
+            ],
+            [
+              34,
+              0.632
+            ]
+          ],
+          "bottom_channels": [
+            [
+              21,
+              -0.392
+            ],
+            [
+              26,
+              -0.398
+            ],
+            [
+              0,
+              -0.437
+            ]
+          ]
+        },
+        "7": {
+          "gate_mean": 0.5103,
+          "gate_min": 0.3794,
+          "gate_max": 0.6497,
+          "channel_mean_abs_dev_from_half": 0.0531,
+          "across_image_std": 0.003,
+          "across_channel_std": 0.0613,
+          "mean_pairwise_cosine": 0.999937,
+          "top_channels": [
+            [
+              2,
+              0.644
+            ],
+            [
+              8,
+              0.611
+            ],
+            [
+              18,
+              0.598
+            ]
+          ],
+          "bottom_channels": [
+            [
+              34,
+              -0.384
+            ],
+            [
+              7,
+              -0.391
+            ],
+            [
+              47,
+              -0.421
+            ]
+          ]
+        }
+      },
+      "across_models": {
+        "4": {
+          "n_models": 6,
+          "gate_mean": 0.5187,
+          "gate_min": 0.3776,
+          "gate_max": 0.7367,
+          "across_model_std": 0.0634,
+          "across_channel_std": 0.0306,
+          "mean_pairwise_cosine": 0.984136
+        },
+        "7": {
+          "n_models": 6,
+          "gate_mean": 0.5053,
+          "gate_min": 0.3593,
+          "gate_max": 0.6914,
+          "across_model_std": 0.0626,
+          "across_channel_std": 0.0283,
+          "mean_pairwise_cosine": 0.983245
+        }
+      },
+      "across_models_pairs": [
+        "ckpt_img000_step01500.pt→kodim01",
+        "ckpt_img001_step01500.pt→kodim02",
+        "ckpt_img002_step01500.pt→kodim03",
+        "ckpt_img003_step01500.pt→kodim04",
+        "ckpt_img004_step01500.pt→kodim05",
+        "ckpt_img005_step01500.pt→kodim06"
+      ]
+    }
+  ]
+}

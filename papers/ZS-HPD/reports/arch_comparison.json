@@ -1,7 +1,7 @@
 {
   "paper_id": "ZS-HPD",
   "round": "arch-screening",
-  "generated_at": "2026-11-30 16:39:11",
+  "generated_at": "2026-11-30 16:44:52",
   "conditions": {
     "dataset": "Kodak24 前 6 张（kodim01-06）",
     "crop": 256,
