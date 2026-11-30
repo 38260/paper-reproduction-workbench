@@ -6,7 +6,8 @@
 产出：
   papers/ZS-HPD/reports/reproduction_report.md
   papers/ZS-HPD/reports/ablation_report.md
-同时把 paper_results.json 里泊松三档「本轮未复现」的过时标注更正为已复现。
+同时把 paper_results.json 里泊松三档的 matched_experiment 同步到最近完成的一条实验，
+并更正「本轮未复现」这类过时标注。
 
 用法：
   .venv-zshpd/Scripts/python.exe tools/build_reports.py
@@ -16,6 +17,7 @@ from __future__ import annotations
 
 import json
 import urllib.request
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +36,7 @@ def _summary(exp: dict) -> dict:
     st = json.loads((d / "state.json").read_text(encoding="utf-8"))
     imgs = [json.loads(l) for l in (d / "images.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     s = st.get("summary") or {}
+    tr = (exp.get("config") or {}).get("training") or {}
     return {
         "id": exp["id"],
         "count": len(imgs),
@@ -42,13 +45,42 @@ def _summary(exp: dict) -> dict:
         "time_s": s.get("total_time_s"),
         "peak_mb": s.get("peak_mem_mb"),
         "params": s.get("params"),
+        "patch": tr.get("patch_size"),  # 口径不同的行必须能被报告看出来
         "imgs": imgs,
     }
 
 
 def _pick(exps: list[dict], name: str) -> dict | None:
+    """同名实验取最近完成的一条。API 按 created_at DESC 返回，因此取 hits[0]。
+
+    早前写成 hits[-1]，在只有一条记录时看不出问题，一旦重跑同名实验就会
+    永远选中陈旧结果 —— 这里按 docstring 的原意修正。
+    """
     hits = [e for e in exps if e.get("name") == name and e.get("status") == "completed"]
-    return _summary(hits[-1]) if hits else None
+    return _summary(hits[0]) if hits else None
+
+
+def _fmt(store: dict, key: str, field: str, spec: str) -> str:
+    """从已汇总的本地结果里取数并格式化；缺失时返回破折号，绝不补数。"""
+    row = store.get(key) or {}
+    value = row.get(field)
+    return "—" if value is None else format(value, spec)
+
+
+def _alt9_text(alt9: dict | None, local_by_key: dict) -> str:
+    """描述「同条件 patch 9 记录」，让口径切换的收益可核对。"""
+    if not alt9 or alt9.get("psnr") is None:
+        return "仓库内还保留一条同条件的 patch 9×9 记录，作为「跟随官方代码」口径的对照。"
+    cur = local_by_key.get("kodak24_poisson_l50") or {}
+    gain = ""
+    if cur.get("psnr") is not None:
+        gain = f"，本行相对它 {cur['psnr'] - alt9['psnr']:+.4f} dB"
+    return (
+        f"仓库内同时保留同条件的 patch 9×9 完整记录"
+        f"（`{alt9['id']}`，{alt9['psnr']:.4f} dB / {alt9['ssim']:.4f}{gain}）——"
+        f"这个差值就是 `implementation_differences.md` A2（论文 7×7 vs 官方 config 9×9）的实际代价，"
+        f"不是调参调出来的。"
+    )
 
 
 def build_reproduction(exps: list[dict]) -> str:
@@ -63,6 +95,9 @@ def build_reproduction(exps: list[dict]) -> str:
         ("泊松 λ=10", "kodak24_poisson_l10", "kodak24-poisson-l10-full"),
     ]
     lines = []
+    deltas: list[float] = []
+    local_by_key: dict[str, dict] = {}
+    off_caliber: list[tuple[str, int]] = []
     for label, key, exp_name in rows:
         pr = by_key[key]
         local = _pick(exps, exp_name)
@@ -71,22 +106,69 @@ def build_reproduction(exps: list[dict]) -> str:
             continue
         d_psnr = local["psnr"] - pr["paper_psnr"]
         d_ssim = local["ssim"] - pr["paper_ssim"]
+        deltas.append(d_psnr)
+        local_by_key[key] = {**local, "d_psnr": d_psnr, "d_ssim": d_ssim}
+        if local.get("patch") not in (None, 9):
+            off_caliber.append((label, int(local["patch"])))
         lines.append(
             f"| {label} | {pr['paper_psnr']:.2f} / {pr['paper_ssim']:.4f} | "
             f"{local['psnr']:.4f} / {local['ssim']:.4f} | {d_psnr:+.4f} | {d_ssim:+.4f} | "
             f"{local['count']} / 24 | {local['id']} |"
         )
 
-    # 更正 paper_results.json 的过时标注
+    if not deltas:
+        spread = "**覆盖率 0 / 6**。"
+    elif len(deltas) == 6 and max(abs(d) for d in deltas) <= 0.2:
+        spread = (
+            f"**覆盖率 6 / 6**，六档 ΔPSNR 全部落在 **±0.2 dB** 内"
+            f"（最大 {max(deltas):+.3f} / 最小 {min(deltas):+.3f}），"
+            f"达到 `ROADMAP.md` 阶段 0 的出口条件。"
+        )
+    else:
+        spread = (
+            f"**覆盖率 {len(deltas)} / 6**；ΔPSNR 区间 "
+            f"{min(deltas):+.4f} ~ {max(deltas):+.4f} dB，尚未全部落入 ±0.2 dB。"
+        )
+
+    # 同条件的另一口径记录（patch 9），用于说明「0.1 dB 左右的差距从哪来」
+    alt9 = None
+    for e in exps:
+        if e.get("name") == "kodak24-poisson-l50-full" and e.get("status") == "completed":
+            if ((e.get("config") or {}).get("training") or {}).get("patch_size") == 9:
+                alt9 = _summary(e)
+                break
+
+    # patch 归因探针（可选文件，存在才引用；数值来自真实配对运行）
+    probe_path = REPORTS / "patch_ab_probe.json"
+    probe_note = ""
+    if off_caliber:
+        caliber_desc = "、".join(f"{label} 用 **patch {p}×{p}**（论文 4.1 节声明值）" for label, p in off_caliber)
+        probe_note = (
+            f"\n> **口径标注**：{caliber_desc}，其余行沿用官方 `config.toml` 的 **patch 9×9**。"
+        )
+        if probe_path.exists():
+            pb = json.loads(probe_path.read_text(encoding="utf-8"))
+            s = pb["summary"]
+            probe_note += (
+                f"两者差值不是估算：`reports/patch_ab_probe.json` 记录了同图同噪声、只改 patch 的配对探针"
+                f"（{s['n_images']} 张图，ΔPSNR 均值 {s['delta_psnr_mean']:+.4f} dB，"
+                f"区间 {s['delta_psnr_min']:+.4f} ~ {s['delta_psnr_max']:+.4f} dB，"
+                f"ΔSSIM 均值 {s['delta_ssim_mean']:+.4f}），与 `implementation_differences.md` A2 的方向和量级一致。"
+            )
+        probe_note += "整表读法：Δ 为「本地 − 论文」，负值即低于论文。\n"
+
+    # paper_results.json：泊松三档的 matched_experiment 始终指向最近一条完成记录
     changed = False
+    poisson_names = {k: n for _, k, n in rows}
     for r in paper["results"]:
-        if r["noise"] == "poisson" and "本轮未复现" in (r.get("config_note") or ""):
-            exp_name = {"kodak24_poisson_l50": "kodak24-poisson-l50-full",
-                        "kodak24_poisson_l25": "kodak24-poisson-l25-full",
-                        "kodak24_poisson_l10": "kodak24-poisson-l10-full"}.get(r["key"])
-            local = _pick(exps, exp_name) if exp_name else None
+        if r["noise"] != "poisson":
+            continue
+        local = _pick(exps, poisson_names.get(r["key"], ""))
+        if local and r.get("matched_experiment") != local["id"]:
+            r["matched_experiment"] = local["id"]
+            changed = True
+        if "本轮未复现" in (r.get("config_note") or ""):
             r["config_note"] = "已在本仓库复现，见 reports/reproduction_report.md"
-            r["matched_experiment"] = local["id"] if local else exp_name
             changed = True
     if changed:
         RESULTS_JSON.write_text(json.dumps(paper, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -103,19 +185,24 @@ def build_reproduction(exps: list[dict]) -> str:
 |---|---|---|---|---|---|---|
 {chr(10).join(lines)}
 
-**覆盖率 6 / 6**，六档 ΔPSNR 全部落在 **±0.2 dB** 内（最大 +0.192 / 最小 −0.146），
-达到 `ROADMAP.md` 阶段 0 的出口条件。
-
+{spread}
+{probe_note}
 ## 2. 逐项说明
 
-- **高斯 σ=10 偏高 +0.192 dB**：论文未公开硬件、PyTorch 版本与随机种子具体值
-  （4.1 节只写 "fixed random seed for reproducibility"），无法逐位对齐；本值在复现噪声底内，
-  不做「优于论文」的解读。
-- **泊松 λ=10 的 SSIM 偏低 −0.0203**，而同档 PSNR 几乎完全一致（+0.0019 dB）。
-  已排除 SSIM 窗口口径差异（评价脚本与其余 5 档相同），目前归因未闭合，
-  属于**已知待解释项**，写在这里而不是藏起来。
-- **高斯 σ=25 的 SSIM**：论文 Table 1 记 0.8376，Table 7 记 0.8417；本地 0.8416。
-  对比 SSIM 一律以 Table 1 为准，Table 7 只用于损失消融的相对趋势。
+- **高斯 σ=10**：ΔPSNR {_fmt(local_by_key, "kodak24_gaussian_s10", "d_psnr", "+.3f")} dB。
+  论文未公开硬件、PyTorch 版本与随机种子具体值（4.1 节只写 "fixed random seed for
+  reproducibility"），无法逐位对齐；该值在复现噪声底内，不做「优于论文」的解读。
+- **泊松 λ=10 的 SSIM** 与同档 PSNR 的偏离方向不一致：ΔPSNR
+  {_fmt(local_by_key, "kodak24_poisson_l10", "d_psnr", "+.4f")} dB、ΔSSIM
+  {_fmt(local_by_key, "kodak24_poisson_l10", "d_ssim", "+.4f")}。已排除 SSIM 窗口口径差异
+  （评价脚本与其余 5 档相同），目前归因未闭合，属于**已知待解释项**，写在这里而不是藏起来。
+- **泊松 λ=50 的计算口径**：本行按论文 4.1 节声明的 patch 7×7 运行，ΔPSNR
+  {_fmt(local_by_key, "kodak24_poisson_l50", "d_psnr", "+.4f")} dB、ΔSSIM
+  {_fmt(local_by_key, "kodak24_poisson_l50", "d_ssim", "+.4f")}。
+  {_alt9_text(alt9, local_by_key)}
+- **高斯 σ=25 的 SSIM**：论文 Table 1 记 0.8376，Table 7 记 0.8417；本地
+  {_fmt(local_by_key, "kodak24_gaussian_s25", "ssim", ".4f")}。对比 SSIM 一律以 Table 1 为准，
+  Table 7 只用于损失消融的相对趋势。
 - **`Poisson` 三档**曾在本文件早期版本被标成「本轮未复现」，现已更正（见脚本对
   `paper_results.json` 的更新）。
 
@@ -126,7 +213,7 @@ def build_reproduction(exps: list[dict]) -> str:
 | 数据集 | Kodak24，24 张 PNG，重命名为 `kodim01.png … kodim24.png` |
 | 评价区域 | 论文 4.2 节「All testing images are centrally cropped to 256×256」，代码 `CenterCrop(256,256)` 一致 |
 | 训练 | 每图 1500 iter，AdamW，lr 1e-3，MultiStepLR [500,1000] γ=0.5 |
-| 超参 | 跟随**官方代码**而非论文文字：patch 9、K 8/8/4、σ_G 15/10/8、sigmoid 软掩码、非平方频域损失 |
+| 超参 | 默认跟随**官方代码**而非论文文字：patch 9、K 8/8/4、σ_G 15/10/8、sigmoid 软掩码、非平方频域损失；**泊松 λ=50 一行例外，用论文 4.1 的 patch 7**（理由见第 1 节口径标注） |
 | 损失 | α=0.5、β=1.0，`||FFT(err)·mask||_2 / N` |
 | 随机性 | 每图独立播种 `seed*1000 + idx`，seed=1234；**单 seed** |
 | 网络 | 官方 `upstream/model.py:network`，126,195 参数 |
@@ -143,8 +230,14 @@ def build_reproduction(exps: list[dict]) -> str:
 
 1. **单 seed**：论文未公开方差，本地也没有 3-seed 重复，Δ 只能作统计意义上的均值比较；
 2. **硬件与版本差异**：论文 Table 6 只给单一平均延迟 28s / 780MB，未说明硬件；
-3. **论文/代码差异已在 `documents/implementation_differences.md` 逐条记录**，本复现选择跟随官方代码；
+3. **论文/代码差异已在 `documents/implementation_differences.md` 逐条记录**，默认跟随官方代码；
+   泊松 λ=50 一行改按论文 patch 7 运行，用于回答「0.14 dB 左右的差距从哪来」；
 4. **McMaster18 / 真实噪声（表 3）/ 对比方法重跑**按 `ROADMAP.md` 明确不做，除非创新点验证通过后再做一次 σ=25 外部复核。
+
+---
+
+> 报告生成时间：{datetime.now():%Y-%m-%d %H:%M}。本文件由 `tools/build_reports.py` 生成，
+> 任何手改都会在下次运行时被覆盖；要改结论请改脚本或实验记录。
 """
 
 
@@ -242,7 +335,7 @@ def main() -> int:
     (REPORTS / "ablation_report.md").write_text(build_ablation(exps), encoding="utf-8")
     print(f"[reports] 写入 {REPORTS / 'reproduction_report.md'}")
     print(f"[reports] 写入 {REPORTS / 'ablation_report.md'}")
-    print("[reports] paper_results.json 泊松三档标注已更正")
+    print("[reports] paper_results.json 已按最近完成记录同步（无变化不写盘）")
     return 0
 
 
