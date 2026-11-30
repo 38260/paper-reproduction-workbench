@@ -106,7 +106,7 @@ cd papers/ZS-HPD/upstream
 | ③ CAES 收敛感知自适应早停 | 已验证 · 未通过 | 固定 700 步对照更简单且 PSNR 不低于自适应主方案，见 `papers/ZS-HPD/reports/innovation3_caes.md` |
 | ④ SDGS 相似性与多样性引导采样 | 已验证 · 未通过 | 重复率 38.11% → 0%，但 PSNR 由 29.7912 降到 29.4307 / 29.3140 dB，见 `papers/ZS-HPD/reports/sdgs_conclusion.md` |
 | ⑤ 损失函数敏感性分析（第三轮） | 已完成 · 含一个待复核信号 | 30 组真实实验覆盖 σ=10/25/50；频谱方向情形 A，融合方向按门槛落入情形 C 但证据仅 σ=10 单档、最佳固定权重恒为默认，不宣布自适应有效，见 `papers/ZS-HPD/reports/loss_adaptive_potential.md` |
-| — 网络结构探路（第四轮） | 已完成 · 未通过 | 六组真实实验（同 6 图 / σ=25 / seed=1234 / 1500 步）：空洞卷积 −0.0438 → −0.1506（RF 越大越差）、SE 注意力 +0.0798（中位仅 +0.017）、轻量 U-Net −0.6173（逐图全负），见 `papers/ZS-HPD/reports/arch_comparison.md` |
+| — 网络结构探路（第四轮） | 已完成 · 未通过 | 六组真实实验（同 6 图 / σ=25 / 1500 步）：空洞卷积 −0.0438 → −0.1506（RF 越大越差）、SE 注意力 +0.0798（中位仅 +0.017）、轻量 U-Net −0.6173（逐图全负）；A vs C 的 3 seed 复核均值 +0.0444、std 0.0638、一个 seed 转负，判未通过。见 `arch_comparison.md` / `arch_multiseed.md` |
 
 **编号口径（唯一权威表见 `papers/ZS-HPD/reports/innovation_index.md`）**：「动态早停」是
 ③ CAES 的早期命名（I3 / legacy `dynamic`），与「自适应早停」为同一项，**已合并、不单列**；

@@ -360,6 +360,20 @@ def _gate_summary() -> dict | None:
     }
 
 
+def _multiseed_summary() -> dict | None:
+    """读取 3-seed 复核结果；没有就返回 None。"""
+    path = REPORT_DIR / "arch_multiseed.json"
+    if not path.exists():
+        return None
+    try:
+        a = (json.loads(path.read_text(encoding="utf-8")) or {}).get("analysis") or {}
+    except Exception:  # noqa: BLE001
+        return None
+    if not a.get("pairs"):
+        return None
+    return a
+
+
 def render_md(payload: dict) -> str:
     rows = payload["results"]
     base = next((r for r in rows if r["tag"] == "A"), None)
@@ -565,6 +579,17 @@ def render_md(payload: dict) -> str:
             "与「中位 +0.017、C2 换位置后转负」完全一致。"
         )
 
+    ms = _multiseed_summary()
+    if ms and by_tag.get("C"):
+        bullet(
+            f"**3 seed 复核：C 的增益没有稳定下来。** seed 1234/2345/3456 的配对 ΔPSNR 分别是 "
+            + "、".join(f"{p['d_psnr']:+.4f}" for p in ms["pairs"])
+            + f"，均值 {ms['mean_d_psnr']:+.4f} dB、seed 间 std {ms['std_d_psnr']:.4f} dB —— "
+            f"A 自身跨 seed 只波动 {ms['std_A_psnr']:.4f} dB，而 C−A 的波动比增益本身还大，"
+            "且有一个 seed 转负。按预设门槛（均值 ≥0.1、最差 ≥−0.05）判定**未通过**。"
+            "详见 `reports/arch_multiseed.md`。"
+        )
+
     if by_tag.get("D"):
         d = by_tag["D"]
         bullet(
@@ -596,6 +621,7 @@ def render_md(payload: dict) -> str:
     lines.append("- 复跑：`tools/run_arch_suite.py --all`（需工作台在线）；`--collect-only` 只重建报告")
     lines.append("- 图表：`reports/charts/arch_screening.png`（逐图 ΔPSNR + 平均 PSNR）")
     lines.append("- 门控实测：`reports/arch_attention_gates.json`（`tools/diagnose_arch_attention.py` 生成）")
+    lines.append("- 3-seed 复核：`reports/arch_multiseed.md` / `.json`（`tools/run_arch_multiseed.py` 生成）")
     lines.append("- 结构实现：`reproduction/arch.py`；开关：配置里的 `[arch] variant`")
     lines.append("")
     return "\n".join(lines)

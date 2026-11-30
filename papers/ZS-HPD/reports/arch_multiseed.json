@@ -1,0 +1,336 @@
+{
+  "paper_id": "ZS-HPD",
+  "generated_at": "2026-11-30 17:23:10",
+  "seeds": [
+    1234,
+    2345,
+    3456
+  ],
+  "conditions": {
+    "dataset": "Kodak24 前 6 张",
+    "crop": 256,
+    "noise": "gaussian σ=25",
+    "max_epoch": 1500,
+    "optimizer": "AdamW + MultiStepLR(500,1000)",
+    "loss": "alpha=0.5 / beta=1.0，局部:全局=1:1",
+    "caes": "off",
+    "sdgs": "off"
+  },
+  "runs": [
+    {
+      "tag": "A",
+      "seed": 1234,
+      "id": "zs-hpd-20261130-161805-99ef",
+      "name": "arch-A-s25-6img",
+      "status": "completed",
+      "psnr": 29.7912,
+      "ssim": 0.8431,
+      "params": 126195,
+      "peak_mem_mb": 181.0,
+      "total_time_s": 174.4,
+      "per_image": [
+        {
+          "name": "kodim01.png",
+          "psnr": 27.5218,
+          "ssim": 0.8264
+        },
+        {
+          "name": "kodim02.png",
+          "psnr": 31.2468,
+          "ssim": 0.8081
+        },
+        {
+          "name": "kodim03.png",
+          "psnr": 31.787,
+          "ssim": 0.8638
+        },
+        {
+          "name": "kodim04.png",
+          "psnr": 33.6504,
+          "ssim": 0.8592
+        },
+        {
+          "name": "kodim05.png",
+          "psnr": 27.1224,
+          "ssim": 0.8749
+        },
+        {
+          "name": "kodim06.png",
+          "psnr": 27.4188,
+          "ssim": 0.8263
+        }
+      ]
+    },
+    {
+      "tag": "A",
+      "seed": 2345,
+      "id": "zs-hpd-20261130-171103-ffe1",
+      "name": "archms-A-seed2345-6img",
+      "status": "completed",
+      "psnr": 29.7979,
+      "ssim": 0.842,
+      "params": 126195,
+      "peak_mem_mb": 181.0,
+      "total_time_s": 155.9,
+      "per_image": [
+        {
+          "name": "kodim01.png",
+          "psnr": 27.4145,
+          "ssim": 0.8236
+        },
+        {
+          "name": "kodim02.png",
+          "psnr": 31.0988,
+          "ssim": 0.8043
+        },
+        {
+          "name": "kodim03.png",
+          "psnr": 31.7504,
+          "ssim": 0.8603
+        },
+        {
+          "name": "kodim04.png",
+          "psnr": 33.7987,
+          "ssim": 0.8596
+        },
+        {
+          "name": "kodim05.png",
+          "psnr": 27.2623,
+          "ssim": 0.8775
+        },
+        {
+          "name": "kodim06.png",
+          "psnr": 27.4628,
+          "ssim": 0.8269
+        }
+      ]
+    },
+    {
+      "tag": "A",
+      "seed": 3456,
+      "id": "zs-hpd-20261130-171350-75ed",
+      "name": "archms-A-seed3456-6img",
+      "status": "completed",
+      "psnr": 29.8287,
+      "ssim": 0.8422,
+      "params": 126195,
+      "peak_mem_mb": 181.0,
+      "total_time_s": 154.6,
+      "per_image": [
+        {
+          "name": "kodim01.png",
+          "psnr": 27.4859,
+          "ssim": 0.8248
+        },
+        {
+          "name": "kodim02.png",
+          "psnr": 31.1824,
+          "ssim": 0.8055
+        },
+        {
+          "name": "kodim03.png",
+          "psnr": 31.8691,
+          "ssim": 0.8633
+        },
+        {
+          "name": "kodim04.png",
+          "psnr": 33.7107,
+          "ssim": 0.8565
+        },
+        {
+          "name": "kodim05.png",
+          "psnr": 27.3619,
+          "ssim": 0.8801
+        },
+        {
+          "name": "kodim06.png",
+          "psnr": 27.3624,
+          "ssim": 0.8232
+        }
+      ]
+    },
+    {
+      "tag": "C",
+      "seed": 1234,
+      "id": "zs-hpd-20261130-162414-7f51",
+      "name": "arch-C-s25-6img",
+      "status": "completed",
+      "psnr": 29.871,
+      "ssim": 0.8448,
+      "params": 126825,
+      "peak_mem_mb": 187.1,
+      "total_time_s": 190.9,
+      "per_image": [
+        {
+          "name": "kodim01.png",
+          "psnr": 27.5345,
+          "ssim": 0.8267
+        },
+        {
+          "name": "kodim02.png",
+          "psnr": 31.2554,
+          "ssim": 0.8093
+        },
+        {
+          "name": "kodim03.png",
+          "psnr": 31.86,
+          "ssim": 0.8659
+        },
+        {
+          "name": "kodim04.png",
+          "psnr": 33.6373,
+          "ssim": 0.8606
+        },
+        {
+          "name": "kodim05.png",
+          "psnr": 27.4995,
+          "ssim": 0.8806
+        },
+        {
+          "name": "kodim06.png",
+          "psnr": 27.4391,
+          "ssim": 0.8259
+        }
+      ]
+    },
+    {
+      "tag": "C",
+      "seed": 2345,
+      "id": "zs-hpd-20261130-171637-1fec",
+      "name": "archms-C-seed2345-6img",
+      "status": "completed",
+      "psnr": 29.8806,
+      "ssim": 0.8444,
+      "params": 126825,
+      "peak_mem_mb": 187.1,
+      "total_time_s": 170.3,
+      "per_image": [
+        {
+          "name": "kodim01.png",
+          "psnr": 27.4366,
+          "ssim": 0.824
+        },
+        {
+          "name": "kodim02.png",
+          "psnr": 31.1245,
+          "ssim": 0.8049
+        },
+        {
+          "name": "kodim03.png",
+          "psnr": 31.8481,
+          "ssim": 0.8651
+        },
+        {
+          "name": "kodim04.png",
+          "psnr": 33.8356,
+          "ssim": 0.8637
+        },
+        {
+          "name": "kodim05.png",
+          "psnr": 27.6185,
+          "ssim": 0.8824
+        },
+        {
+          "name": "kodim06.png",
+          "psnr": 27.4203,
+          "ssim": 0.8263
+        }
+      ]
+    },
+    {
+      "tag": "C",
+      "seed": 3456,
+      "id": "zs-hpd-20261130-171938-b67e",
+      "name": "archms-C-seed3456-6img",
+      "status": "completed",
+      "psnr": 29.7994,
+      "ssim": 0.842,
+      "params": 126825,
+      "peak_mem_mb": 187.1,
+      "total_time_s": 177.4,
+      "per_image": [
+        {
+          "name": "kodim01.png",
+          "psnr": 27.4363,
+          "ssim": 0.8243
+        },
+        {
+          "name": "kodim02.png",
+          "psnr": 31.2275,
+          "ssim": 0.8073
+        },
+        {
+          "name": "kodim03.png",
+          "psnr": 31.6296,
+          "ssim": 0.8576
+        },
+        {
+          "name": "kodim04.png",
+          "psnr": 33.7181,
+          "ssim": 0.8579
+        },
+        {
+          "name": "kodim05.png",
+          "psnr": 27.3417,
+          "ssim": 0.8798
+        },
+        {
+          "name": "kodim06.png",
+          "psnr": 27.443,
+          "ssim": 0.8251
+        }
+      ]
+    }
+  ],
+  "analysis": {
+    "pairs": [
+      {
+        "seed": 1234,
+        "A": 29.7912,
+        "C": 29.871,
+        "d_psnr": 0.0798,
+        "A_ssim": 0.8431,
+        "C_ssim": 0.8448,
+        "d_ssim": 0.0017,
+        "C_id": "zs-hpd-20261130-162414-7f51",
+        "A_id": "zs-hpd-20261130-161805-99ef"
+      },
+      {
+        "seed": 2345,
+        "A": 29.7979,
+        "C": 29.8806,
+        "d_psnr": 0.0827,
+        "A_ssim": 0.842,
+        "C_ssim": 0.8444,
+        "d_ssim": 0.0024,
+        "C_id": "zs-hpd-20261130-171637-1fec",
+        "A_id": "zs-hpd-20261130-171103-ffe1"
+      },
+      {
+        "seed": 3456,
+        "A": 29.8287,
+        "C": 29.7994,
+        "d_psnr": -0.0293,
+        "A_ssim": 0.8422,
+        "C_ssim": 0.842,
+        "d_ssim": -0.0002,
+        "C_id": "zs-hpd-20261130-171938-b67e",
+        "A_id": "zs-hpd-20261130-171350-75ed"
+      }
+    ],
+    "n": 3,
+    "mean_d_psnr": 0.0444,
+    "std_d_psnr": 0.0638,
+    "min_d_psnr": -0.0293,
+    "max_d_psnr": 0.0827,
+    "mean_A_psnr": 29.8059,
+    "std_A_psnr": 0.02,
+    "mean_C_psnr": 29.8503,
+    "std_C_psnr": 0.0444,
+    "pass_threshold": false,
+    "threshold": {
+      "mean_min": 0.1,
+      "worst_drop": -0.05
+    }
+  }
+}

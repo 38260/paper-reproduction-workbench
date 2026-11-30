@@ -116,6 +116,7 @@ C·C2 通道注意力 / D 轻量 U-Net），与 ⑤ 损失敏感性同类，属*
 - 不占用 ①–④ 编号，也不进「创新尝试成功/失败」统计；
 - 结论：没有任何结构达到 +0.1 dB（最好 C +0.0798，中位 +0.017）；
   感受野越大越差（−0.0438 → −0.1506），U-Net −0.6173 且逐图全负；
+  C 的 3 seed 复核均值 +0.0444、std 0.0638、一个 seed 转负，判未通过（`arch_multiseed.md`）；
 - 因此**不修改论文网络**，并把「结构不是瓶颈」写入后续实验约束；
 - 证据：`reports/arch_comparison.md`、`reports/arch_comparison.json`、
   `reports/charts/arch_screening.png`。
