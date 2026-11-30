@@ -20,6 +20,10 @@ SDGS 指纹规则：
     只有偏离默认才写入 payload["loss_fusion"]，避免历史断点全部失效。
   * 注意命名：用户方案里实验 B 的 alpha/beta 对应这里的 local_weight/global_weight；
     现有 loss.alpha/loss.beta 是实验 A 的低/高频权重，两者互不覆盖。
+
+网络结构指纹规则（第四轮架构探路）：
+  * 无 [arch] 段或 variant=baseline → payload 与历史逐字节一致，已有断点不失效；
+  * 其它变体（dilated / attention / unet）→ 参数形状或梯度路径改变，必须进指纹。
 """
 
 from __future__ import annotations
@@ -57,6 +61,17 @@ SDGS_DEFAULTS: dict[str, Any] = {
 LOSS_FUSION_DEFAULTS: dict[str, float] = {
     "local_weight": 1.0,
     "global_weight": 1.0,
+}
+
+# 网络结构变体默认值（单一来源；arch.py 直接复用）。
+# baseline = 官方网络本体，任何字段保持默认时训练轨迹与历史完全一致。
+ARCH_DEFAULTS: dict[str, Any] = {
+    "variant": "baseline",
+    "dilated_layers": [4],
+    "dilation": 2,
+    "attention_positions": [7],
+    "attention_reduction": 8,
+    "unet_widths": [32, 64, 128],
 }
 
 DEFAULTS: dict[str, Any] = {
@@ -101,6 +116,7 @@ DEFAULTS: dict[str, Any] = {
         "early_stop_patience": 400,
         "early_stop_min_delta": 1e-5,
     },
+    "arch": ARCH_DEFAULTS,
     "caes": CAES_DEFAULTS,
     "sdgs": SDGS_DEFAULTS,
 }
@@ -141,6 +157,18 @@ CAES_ACTIVE_MODES = ("dual", "loss_only", "image_only")
 
 # SDGS 会改写像素库（训练样本本身），启用时这些字段必须进指纹。
 SDGS_FINGERPRINT_FIELDS = ("exclude_self", "deduplicate", "oversample")
+
+# 网络结构变体会改变参数形状/梯度路径，非 baseline 时必须进指纹。
+# baseline 不写 payload —— 保证历史配置（无 [arch] 段）算出的 hash 逐字节不变，
+# 已有断点不会因为新增这个字段全部失效。
+ARCH_FINGERPRINT_FIELDS = (
+    "variant",
+    "dilated_layers",
+    "dilation",
+    "attention_positions",
+    "attention_reduction",
+    "unet_widths",
+)
 
 
 def _deep_merge(base: dict, override: dict) -> dict:
@@ -197,6 +225,14 @@ def training_fingerprint(cfg: dict) -> str:
     }
     if any(abs(fusion[k] - LOSS_FUSION_DEFAULTS[k]) > 1e-12 for k in LOSS_FUSION_DEFAULTS):
         payload["loss_fusion"] = fusion
+
+    # 条件性追加网络结构：variant=baseline（含老配置无 [arch] 段）不写入 payload，
+    # 历史 hash 逐字节不变；任何非 baseline 变体都必须进指纹，避免断点跨结构复用。
+    arch = cfg.get("arch") or {}
+    if str(arch.get("variant", ARCH_DEFAULTS["variant"])) != "baseline":
+        payload["arch"] = {
+            k: arch.get(k, ARCH_DEFAULTS[k]) for k in ARCH_FINGERPRINT_FIELDS
+        }
 
     blob = json.dumps(payload, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]

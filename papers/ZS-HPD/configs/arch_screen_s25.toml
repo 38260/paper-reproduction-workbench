@@ -1,0 +1,77 @@
+# 第四轮：CNN 网络结构探路（单组模板）
+#
+# 用法：改下面 [arch] variant 后直接跑，或用 tools/run_arch_suite.py --all 一次跑四组。
+# 除 [arch] 外的条件与 standard_kodak24_s25.toml 一致，只把图片范围收窄到前 6 张，
+# 保证四组共享同一套噪声序列、采样器、损失与步数（seed=1234）。
+#
+# [arch] variant 可选：
+#   baseline  —— 官方 CNN（默认；配置里写了这一段也不改变训练数值）
+#   dilated   —— 第 4 层 3×3 换成 dilation=2（感受野 15→17，参数不变）
+#   attention —— 第 7 层后插入 SE 通道注意力（reduction=8，+630 参数）
+#   unet      —— 轻量 U-Net（宽度 32/64/128，两次下采样 + 跳跃连接）
+[experiment]
+mode = "quick"
+name = "arch-screen-s25-6img"
+purpose = "第四轮架构探路：同一条件下比较 baseline / 空洞卷积 / 通道注意力 / 轻量 U-Net"
+seed = 1234
+
+[dataset]
+name = "kodak24"
+path = "datasets/kodak24"
+images = ["kodim01.png", "kodim02.png", "kodim03.png", "kodim04.png", "kodim05.png", "kodim06.png"]
+crop = 256
+max_images = 0
+
+[noise]
+type = "gaussian"
+level = 25
+
+[training]
+max_epoch = 1500
+lr = 0.001
+optimizer = "adamw"
+patch_size = 9
+M = 8
+sigma_g = 15
+num_random_candidates_per_anchor = 1024
+anchor_processing_batch_size = 2048
+similarity_metric = "l1"
+scheduler_milestones = [500, 1000]
+scheduler_gamma = 0.5
+auto_override_by_noise = true
+log_interval = 50
+
+[loss]
+alpha = 0.5
+beta = 1.0
+radius_ratio = 0.2
+mask = "soft"
+local_weight = 1.0
+global_weight = 1.0
+
+[arch]
+variant = "baseline"
+dilated_layers = [4]      # 仅 variant=dilated 生效
+dilation = 2              # 仅 variant=dilated 生效
+attention_positions = [7] # 仅 variant=attention 生效
+attention_reduction = 8   # 仅 variant=attention 生效
+unet_widths = [32, 64, 128]  # 仅 variant=unet 生效
+
+[device]
+type = "auto"
+index = 0
+
+[checkpoint]
+interval = 100
+keep_last = 2
+
+[innovation]
+spectral_weight = "paper"
+global_sampling = "paper"
+early_stop = false
+
+[caes]
+enabled = false
+
+[sdgs]
+enabled = false

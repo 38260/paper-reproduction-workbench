@@ -307,3 +307,75 @@ def plot_loss_sensitivity(analysis: dict, out: Path, fmt: str = "png") -> Path:
     fig.savefig(path, format=fmt, bbox_inches="tight")
     plt.close(fig)
     return path
+
+
+def plot_arch_screening(payload: dict, out: Path, fmt: str = "png") -> Path:
+    """第四轮 CNN 架构探路总览（2 个子图）。
+
+    左：逐图 ΔPSNR（相对 baseline A），看增益是否只来自个别图片；
+    右：平均 PSNR + 参数量/耗时代价，避免只看分数不看成本。
+    数据全部来自 reports/arch_comparison.json（真实实验汇总）。
+    """
+    rows = [r for r in (payload.get("results") or []) if r.get("avg_psnr") is not None]
+    if not rows:
+        raise ValueError("没有可绘制的架构对照数据")
+    base = next((r for r in rows if r["tag"] == payload.get("baseline_tag")), None)
+    cand = [r for r in rows if r is not base]
+    if base is None or not cand:
+        raise ValueError("缺少 baseline 或对照组")
+
+    palette = {
+        "B": COLORS["orange"], "B2": "#f0b27a",
+        "C": COLORS["teal"], "C2": "#7fd1c8",
+        "D": COLORS["red"],
+    }
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.6), constrained_layout=True,
+                             gridspec_kw={"width_ratios": [1.45, 1]})
+
+    # 左：逐图 ΔPSNR 分组柱状
+    ax = axes[0]
+    names = [Path(i["name"]).stem for i in base["per_image"]]
+    n = len(cand)
+    width = 0.8 / max(n, 1)
+    for j, r in enumerate(cand):
+        xs = [i + (j - (n - 1) / 2) * width for i in range(len(names))]
+        ys = [i.get("d_psnr") or 0.0 for i in r["per_image"]]
+        ax.bar(xs, ys, width=width * 0.92, color=palette.get(r["tag"], COLORS["gray"]),
+               label=f"{r['tag']} · {r['variant']}")
+    ax.axhline(0, linewidth=0.9, color="#5a6472")
+    ax.axhline(0.1, linestyle="--", linewidth=1.0, color=COLORS["red"])
+    ax.text(0.012, 0.105, "+0.1 dB 门槛", fontsize=7.5, color=COLORS["red"],
+            transform=ax.get_yaxis_transform(), ha="left", va="bottom",
+            bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.85, "pad": 1.2})
+    ax.set_xticks(range(len(names)))
+    ax.set_xticklabels(names, fontsize=8)
+    ax.legend(fontsize=8, frameon=False, ncol=3)
+    _style(ax, "逐图 ΔPSNR（相对 A，σ=25）", "Kodak24 前 6 张", "ΔPSNR (dB)")
+
+    # 右：平均 PSNR 横向条形 + 代价注释
+    ax = axes[1]
+    order = [base] + sorted(cand, key=lambda r: r["avg_psnr"] or 0)
+    labels, vals, colors = [], [], []
+    for r in order:
+        labels.append(f"{r['tag']} · {r['variant']}")
+        vals.append(r["avg_psnr"])
+        colors.append(COLORS["blue"] if r is base else palette.get(r["tag"], COLORS["gray"]))
+    ypos = list(range(len(order)))
+    ax.barh(ypos, vals, color=colors, height=0.62)
+    lo = min(vals) - 0.25
+    ax.set_xlim(lo, max(vals) + 0.35)
+    for y, r, v in zip(ypos, order, vals):
+        d = "基线" if r is base else f"Δ{r.get('d_psnr', 0):+.3f}"
+        ax.text(v + 0.03, y, f"{v:.3f}  {d}", va="center", fontsize=8, color="#1f2329")
+    ax.set_yticks(ypos)
+    ax.set_yticklabels(labels, fontsize=8)
+    ax.invert_yaxis()
+    _style(ax, "平均 PSNR 与代价（6 图均值）", "PSNR (dB)", "")
+
+    fig.suptitle("第四轮 · CNN 网络结构探路（真实实验，单 seed / 6 图 / σ=25，属探路非裁定）",
+                 fontsize=12.5, color="#1f2329", fontweight="bold")
+    path = Path(out).with_suffix(f".{fmt}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, format=fmt, bbox_inches="tight")
+    plt.close(fig)
+    return path

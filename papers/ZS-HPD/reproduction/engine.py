@@ -38,6 +38,7 @@ from torchvision.utils import save_image
 from configs import training_fingerprint
 from innovations import EarlyStopper, fusion_weights, fuse_losses, make_loss_fn, spectral_loss
 from caes import CAESConfig, ConvergenceAwareEarlyStopper
+from arch import build_network, describe_arch
 
 # platform/ 作为「共享能力库」的根目录注入 sys.path。
 # 注意：不能把仓库根目录下的 platform 当成顶层包导入 —— 会与标准库 platform 冲突。
@@ -60,7 +61,7 @@ UPSTREAM_DIR = Path(__file__).resolve().parent.parent / "upstream"
 if str(UPSTREAM_DIR) not in sys.path:
     sys.path.insert(0, str(UPSTREAM_DIR))
 
-import model as up_model  # noqa: E402  官方网络与损失
+import model as up_model  # noqa: E402,F401  官方网络由 arch.build_network 按变体选择
 import tools as up_tools  # noqa: E402  官方采样器
 import utils as up_utils  # noqa: E402  官方加噪 / SSIM
 
@@ -79,6 +80,7 @@ class ExperimentRunner:
         self.exp_dir = Path(exp_dir)
         self.resume = resume
         self.cfg_hash = training_fingerprint(cfg)
+        self.arch = describe_arch(cfg)
 
         self.ckpt_dir = self.exp_dir / "checkpoints"
         self.cache_dir = self.exp_dir / "cache"
@@ -388,7 +390,7 @@ class ExperimentRunner:
             "model": net.state_dict(),
             "optimizer": opt.state_dict(),
             "scheduler": sched.state_dict(),
-            "arch": {"n_chan": self.n_chan},
+            "arch": {"n_chan": self.n_chan, "variant": self.arch["variant"]},
             "config_hash": self.cfg_hash,
             "elapsed": self.elapsed,
             "rng": {
@@ -565,7 +567,7 @@ class ExperimentRunner:
             else None
         )
 
-        net = up_model.network(self.n_chan).to(self.device)
+        net = build_network(self.cfg, self.n_chan).to(self.device)
         opt = self._make_optimizer(net)
         sched = MultiStepLR(opt, milestones=list(tr["scheduler_milestones"]), gamma=tr["scheduler_gamma"])
 
@@ -578,7 +580,7 @@ class ExperimentRunner:
                 self.stream("caes", f"恢复早停状态：hits={stopper.hits} last_check_step={stopper.last_check_step}")
         elif payload:
             self.event("warning", f"checkpoint 图片({payload['image_name']})与当前({name})不一致，从头训练")
-            net = up_model.network(self.n_chan).to(self.device)
+            net = build_network(self.cfg, self.n_chan).to(self.device)
             opt = self._make_optimizer(net)
             sched = MultiStepLR(opt, milestones=list(tr["scheduler_milestones"]), gamma=tr["scheduler_gamma"])
 
@@ -606,6 +608,7 @@ class ExperimentRunner:
             "image",
             f"--- [{idx + 1}/{total}] {name} 开始，σ_g={self._sigma_effective} M={self._m_effective} "
             f"iters={start_step}→{max_epoch} 初始 PSNR={psnr_noisy:.4f} dB "
+            f"arch={self.arch['variant']} "
             f"caes={'off' if not caes_conf.enabled else caes_conf.mode}",
         )
 
@@ -861,5 +864,8 @@ class ExperimentRunner:
             "early_stopped_count": sum(1 for r in rows if r.get("early_stopped")),
             "peak_mem_mb": round(float(np.max([r.get("peak_mem_mb") or 0 for r in rows])), 1),
             "params": rows[0].get("params"),
+            "arch_variant": self.arch["variant"],
+            "arch_label": self.arch["label"],
+            "receptive_field": self.arch["receptive_field"],
             "images_total": len(images),
         }

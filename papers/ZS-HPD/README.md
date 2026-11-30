@@ -23,6 +23,7 @@ papers/ZS-HPD/
 ├── reproduction/   自研训练引擎：可配置、可暂停、可断点恢复
 │   ├── configs.py       配置加载与训练指纹（含 [caes] 段）
 │   ├── caes.py          CAES 判定器：固定验证集 / R_L,R_X 双判据 / 里程碑重置
+│   ├── arch.py          网络结构变体：baseline / 空洞卷积 / 通道注意力 / 轻量 U-Net
 │   ├── engine.py        训练循环 + checkpoint + 控制信号 + 指标落盘
 │   ├── runner.py        进程入口（被工作台以独立进程启动）
 │   └── innovations.py   创新点策略开关（默认全部走 paper 分支）
@@ -120,6 +121,7 @@ cd E:/Paper
 | `reports/innovation3_diagnosis.md` | 固定 1500 步冗余的前置诊断 |
 | `reports/caes_threshold_calibration.md` | CAES 阈值标定（576 组离线回放） |
 | `reports/innovation3_caes.md` | CAES 实现与验证结论 |
+| `reports/arch_comparison.md` | 第四轮 CNN 结构探路（六组真实对照 + 图表） |
 
 ## 创新点 ③ CAES（收敛感知自适应早停）
 
@@ -148,3 +150,48 @@ cd E:/Paper
 ```
 
 阈值文件 `configs/caes_calibrated.json` 由标定脚本生成，不要手改后仍当作「已标定」。
+
+## 第四轮：CNN 结构探路（`[arch]` 段）
+
+**问题**：原网络是 7 个连续 3×3 卷积（感受野 15）+ 1×1 输出，只靠局部卷积堆叠建模。
+在「单图伪样本 + 自监督」条件下，换结构能不能提升去噪？哪些能力是它真正缺的？
+
+**开关**：`[arch] variant = "baseline" | "dilated" | "attention" | "unet"`，实现在 `reproduction/arch.py`。
+
+- `baseline` 直接返回官方 `upstream/model.py` 的 `network`，不复制一份代码，避免两套实现漂移；
+- 四个变体都保留官方的输入输出语义（`denoised = noisy − model(noisy)`）与输入残差 `return out + res`；
+- 训练指纹规则：`baseline` / 无 `[arch]` 段**不写入** payload，历史断点与 hash 逐字节不变；
+  其它变体必须进指纹，禁止跨结构恢复断点。
+
+**统一条件**：Kodak24 前 6 张 / CenterCrop 256 / 高斯 σ=25 / seed=1234 / 1500 步 / 同一采样器与频域损失；
+关闭 CAES、SDGS。六组真实实验（A–D 为方案四方向，B2/C2 为追问组）：
+
+| 组 | 结构 | 参数 | 感受野 | PSNR | ΔPSNR | 中位 Δ | SSIM |
+|---|---|---|---|---|---|---|---|
+| A | baseline（官方 CNN） | 126,195 | 15 | 29.7912 | — | — | 0.8431 |
+| B | 第 4 层空洞 d=2 | 126,195 | 17 | 29.7474 | −0.0438 | −0.029 | 0.8419 |
+| B2 | 第 3/5 层空洞 d=3 | 126,195 | 23 | 29.6406 | −0.1506 | −0.124 | 0.8400 |
+| C | 第 7 层后 SE | 126,825 | 15 | 29.8710 | +0.0798 | +0.017 | 0.8448 |
+| C2 | 第 4/7 层 SE | 127,455 | 15 | 29.8306 | +0.0394 | −0.013 | 0.8438 |
+| D | 轻量 U-Net 32/64/128 | 231,683 | 多尺度 | 29.1739 | −0.6173 | −0.637 | 0.8161 |
+
+**结论（探路，不是创新点裁定）**：
+
+1. **没有结构达到 +0.1 dB 门槛**，原 CNN 在本任务上已经是「够用」的结构，不替换；
+2. **感受野越大越差**（B −0.044 → B2 −0.151，单调下降），说明瓶颈不是感受野；
+   单层 d=2 只把 RF 从 15 推到 17，不足以改变结果，而更强设置直接掉点；
+3. **注意力的 +0.08 dB 不稳定**：中位仅 +0.017，最大增益来自 kodim05（占正向增益 79%），
+   换插 SE 的位置（C2）后均值掉到 +0.039、中位转负 —— 更像个别图波动；
+4. **U-Net 是净负担**（−0.617 dB、逐图全负、参数 ×1.84）：两次下采样把高频噪声相位不可逆丢掉，
+   而本方法损失以高频项为主，跳连补不回被池化抹掉的细节；
+5. 单 seed / 6 图 / 单档噪声，按 ROADMAP 判据只能算探路；负结论方向清楚，但不据此写「创新点失败」。
+
+复跑（工作台需先在 8765 运行）：
+
+```bash
+.venv-zshpd/Scripts/python.exe tools/run_arch_suite.py            # A–D
+.venv-zshpd/Scripts/python.exe tools/run_arch_suite.py --extensions   # B2/C2
+.venv-zshpd/Scripts/python.exe tools/run_arch_suite.py --collect-only # 只重建报告与图表
+```
+
+单组 CLI 跑法：`configs/arch_screen_s25.toml` 改 `[arch] variant` 即可。
