@@ -1,0 +1,73 @@
+{
+  "probe": "consensus_fixednoise",
+  "epochs_per_run": 4500,
+  "source_experiment": "zs-hpd-20261130-161805-99ef",
+  "seeds": [
+    1234
+  ],
+  "images": [
+    "kodim01.png",
+    "kodim02.png",
+    "kodim03.png",
+    "kodim04.png",
+    "kodim05.png",
+    "kodim06.png"
+  ],
+  "k1_mean": 28.4648,
+  "k2_mean": NaN,
+  "k3_mean": 28.4648,
+  "delta_k2": NaN,
+  "delta_k3": 0.0,
+  "per_image": [
+    {
+      "img": "kodim01.png",
+      "per_seed": [
+        26.124258482883747
+      ],
+      "k2": NaN,
+      "k3": 26.124258482883747
+    },
+    {
+      "img": "kodim02.png",
+      "per_seed": [
+        29.48381933251539
+      ],
+      "k2": NaN,
+      "k3": 29.48381933251539
+    },
+    {
+      "img": "kodim03.png",
+      "per_seed": [
+        30.957645524022993
+      ],
+      "k2": NaN,
+      "k3": 30.957645524022993
+    },
+    {
+      "img": "kodim04.png",
+      "per_seed": [
+        31.865333399713734
+      ],
+      "k2": NaN,
+      "k3": 31.865333399713734
+    },
+    {
+      "img": "kodim05.png",
+      "per_seed": [
+        25.94716264300894
+      ],
+      "k2": NaN,
+      "k3": 25.94716264300894
+    },
+    {
+      "img": "kodim06.png",
+      "per_seed": [
+        26.410350894584592
+      ],
+      "k2": NaN,
+      "k3": 26.410350894584592
+    }
+  ],
+  "cross_noise_upper_bound_delta": 1.2316,
+  "note": "噪声实例固定；仅初始化/像素库/训练随机流变化。评测口径 = 实验 outputs 的 8bit PNG。"
+}

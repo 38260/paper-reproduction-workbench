@@ -1,0 +1,127 @@
+{
+  "status": "completed",
+  "pid": null,
+  "config_hash": "e00c0c4a8e3a2582",
+  "device": "cuda:0",
+  "started_at": "2026-11-30 19:49:17",
+  "total_images": 6,
+  "completed_images": [
+    "kodim01.png",
+    "kodim02.png",
+    "kodim03.png",
+    "kodim04.png",
+    "kodim05.png",
+    "kodim06.png"
+  ],
+  "error": null,
+  "message": "实验完成",
+  "attempt": 1,
+  "updated_at": "2026-11-30 19:51:55",
+  "current_image": "kodim06.png",
+  "current_step": 1500,
+  "max_step": 1500,
+  "progress": 1.0,
+  "elapsed_seconds": 310.68628215789795,
+  "eta_seconds": 0.0,
+  "iter_ms": 17.11,
+  "last_loss": 0.445473,
+  "peak_gpu_mem_mb": 181.0,
+  "latest_checkpoint": "checkpoints\\ckpt_img005_step01500.pt",
+  "checkpoints": {
+    "count": 11,
+    "latest": "ckpt_img005_step01500.pt",
+    "total_bytes": 17044759,
+    "entries": [
+      {
+        "name": "ckpt_img003_step01500.pt",
+        "image_index": 3,
+        "step": 1500,
+        "config_hash": "e00c0c4a8e3a2582",
+        "sha256": "0b12e749abae4bc0946e865e658ee5205401a2972ba7f2ab26811f369dcaf9a2",
+        "bytes": 1549477,
+        "created_at": "2026-11-30 19:51:00"
+      },
+      {
+        "name": "ckpt_img004_step01500.pt",
+        "image_index": 4,
+        "step": 1500,
+        "config_hash": "e00c0c4a8e3a2582",
+        "sha256": "21c3b06793a6d1660e81040563f5bad7834c272314be368d57d4310ce20a012d",
+        "bytes": 1549541,
+        "created_at": "2026-11-30 19:51:27"
+      },
+      {
+        "name": "ckpt_img005_step00250.pt",
+        "image_index": 5,
+        "step": 250,
+        "config_hash": "e00c0c4a8e3a2582",
+        "sha256": "883e42d63a91d9979a40b64a06bc569e15a733efdf9c3c3fccd0a789ee39e71d",
+        "bytes": 1549541,
+        "created_at": "2026-11-30 19:51:32"
+      },
+      {
+        "name": "ckpt_img005_step00500.pt",
+        "image_index": 5,
+        "step": 500,
+        "config_hash": "e00c0c4a8e3a2582",
+        "sha256": "8a2221ba4ec6a489ddb0d0c95b516ebb459a65128e499e78a16530eba2f9fde9",
+        "bytes": 1549541,
+        "created_at": "2026-11-30 19:51:37"
+      },
+      {
+        "name": "ckpt_img005_step00750.pt",
+        "image_index": 5,
+        "step": 750,
+        "config_hash": "e00c0c4a8e3a2582",
+        "sha256": "b44c4ae87d49ecb0a75419876011adc3fc858d54198aa13a5d054281a608cf90",
+        "bytes": 1549541,
+        "created_at": "2026-11-30 19:51:41"
+      },
+      {
+        "name": "ckpt_img005_step01000.pt",
+        "image_index": 5,
+        "step": 1000,
+        "config_hash": "e00c0c4a8e3a2582",
+        "sha256": "28c6dd8b8a687b630f862a20dea1267815279d41a0ed5a64c735688a9bf4f4e2",
+        "bytes": 1549541,
+        "created_at": "2026-11-30 19:51:45"
+      },
+      {
+        "name": "ckpt_img005_step01250.pt",
+        "image_index": 5,
+        "step": 1250,
+        "config_hash": "e00c0c4a8e3a2582",
+        "sha256": "296909acb17112710e6eb1fc8dd1f5393c6f8d82dcf50149166833ee2b2ad762",
+        "bytes": 1549541,
+        "created_at": "2026-11-30 19:51:50"
+      },
+      {
+        "name": "ckpt_img005_step01500.pt",
+        "image_index": 5,
+        "step": 1500,
+        "config_hash": "e00c0c4a8e3a2582",
+        "sha256": "4c5e5e2c43d49aa62da84b7590fe173cf1a88e5855dcc68c21847aff79620c9c",
+        "bytes": 1549541,
+        "created_at": "2026-11-30 19:51:55"
+      }
+    ]
+  },
+  "peak_gpu_card_mb": 1391.1,
+  "finished_at": "2026-11-30 19:51:55",
+  "summary": {
+    "count": 6,
+    "avg_psnr_final": 29.7854,
+    "avg_psnr_noisy": 20.4095,
+    "avg_ssim_final": 0.8432,
+    "avg_time_s": 25.54,
+    "total_time_s": 153.2,
+    "avg_steps": 1500.0,
+    "early_stopped_count": 0,
+    "peak_mem_mb": 181.0,
+    "params": 126195,
+    "arch_variant": "baseline",
+    "arch_label": "A · 原始 CNN（7×3×3 + 1×1，48 通道）",
+    "receptive_field": 15,
+    "images_total": 6
+  }
+}

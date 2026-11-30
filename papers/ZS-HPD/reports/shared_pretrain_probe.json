@@ -1,0 +1,15 @@
+{
+  "results": {
+    "300": {
+      "pretrain_steps": 300,
+      "finetune_steps": 200,
+      "psnr": 28.556,
+      "pretrain_wall_s": 5.4,
+      "finetune_wall_s": 9.8
+    }
+  },
+  "baseline_psnr": 29.7843,
+  "prep_s": 1.8,
+  "images": 3,
+  "note": "对照基线为同噪声实例、单图 1500 步的 3 run 均值"
+}
