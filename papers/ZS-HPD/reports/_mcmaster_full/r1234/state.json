@@ -1,0 +1,139 @@
+{
+  "status": "completed",
+  "pid": null,
+  "config_hash": "9532d4203fea04f5",
+  "device": "cuda:0",
+  "started_at": "2026-12-01 11:53:07",
+  "total_images": 18,
+  "completed_images": [
+    "McM01.png",
+    "McM02.png",
+    "McM03.png",
+    "McM04.png",
+    "McM05.png",
+    "McM06.png",
+    "McM07.png",
+    "McM08.png",
+    "McM09.png",
+    "McM10.png",
+    "McM11.png",
+    "McM12.png",
+    "McM13.png",
+    "McM14.png",
+    "McM15.png",
+    "McM16.png",
+    "McM17.png",
+    "McM18.png"
+  ],
+  "error": null,
+  "message": "实验完成",
+  "attempt": 1,
+  "updated_at": "2026-12-01 12:00:25",
+  "current_image": "McM18.png",
+  "current_step": 1500,
+  "max_step": 1500,
+  "progress": 1.0,
+  "elapsed_seconds": 864.0273945331573,
+  "eta_seconds": 0.0,
+  "iter_ms": 17.97,
+  "last_loss": 0.358677,
+  "peak_gpu_mem_mb": 181.0,
+  "latest_checkpoint": "checkpoints\\ckpt_img017_step01500.pt",
+  "checkpoints": {
+    "count": 18,
+    "latest": "ckpt_img017_step01500.pt",
+    "total_bytes": 27890586,
+    "entries": [
+      {
+        "name": "ckpt_img010_step01500.pt",
+        "image_index": 10,
+        "step": 1500,
+        "config_hash": "9532d4203fea04f5",
+        "sha256": "e9df6572b02fa947209e4e211e3d006c82595d1550fb61ccfc10b6e7a0c77934",
+        "bytes": 1549541,
+        "created_at": "2026-12-01 11:57:31"
+      },
+      {
+        "name": "ckpt_img011_step01500.pt",
+        "image_index": 11,
+        "step": 1500,
+        "config_hash": "9532d4203fea04f5",
+        "sha256": "13b5f9473ea13c3ce0fec2ab0e8c2d32d190c4d044a54ca51de09b4be1a5c60f",
+        "bytes": 1549477,
+        "created_at": "2026-12-01 11:57:55"
+      },
+      {
+        "name": "ckpt_img012_step01500.pt",
+        "image_index": 12,
+        "step": 1500,
+        "config_hash": "9532d4203fea04f5",
+        "sha256": "a1174da2a4f348a16fa0c4f92d1a9c59fab623bec0c17dab6bfe7f77b051aeac",
+        "bytes": 1549477,
+        "created_at": "2026-12-01 11:58:20"
+      },
+      {
+        "name": "ckpt_img013_step01500.pt",
+        "image_index": 13,
+        "step": 1500,
+        "config_hash": "9532d4203fea04f5",
+        "sha256": "cbda7b6435d2593c539672c19b927c751aa673fe3c032ad0c1a9e04f3a98e0e4",
+        "bytes": 1549477,
+        "created_at": "2026-12-01 11:58:45"
+      },
+      {
+        "name": "ckpt_img014_step01500.pt",
+        "image_index": 14,
+        "step": 1500,
+        "config_hash": "9532d4203fea04f5",
+        "sha256": "887a309c109ffea3a5fb6db9cc2a9e0c9dfc5485a04a60bff8300fad1fcaee9c",
+        "bytes": 1549413,
+        "created_at": "2026-12-01 11:59:09"
+      },
+      {
+        "name": "ckpt_img015_step01500.pt",
+        "image_index": 15,
+        "step": 1500,
+        "config_hash": "9532d4203fea04f5",
+        "sha256": "56f6e787482ffc993b43b982442b58d32bc507e609a97c46ba82f5004bcdaaac",
+        "bytes": 1549541,
+        "created_at": "2026-12-01 11:59:33"
+      },
+      {
+        "name": "ckpt_img016_step01500.pt",
+        "image_index": 16,
+        "step": 1500,
+        "config_hash": "9532d4203fea04f5",
+        "sha256": "7371f5de24b163615d936d993752c05266893b98de47f524529bcda833fc48af",
+        "bytes": 1549413,
+        "created_at": "2026-12-01 11:59:58"
+      },
+      {
+        "name": "ckpt_img017_step01500.pt",
+        "image_index": 17,
+        "step": 1500,
+        "config_hash": "9532d4203fea04f5",
+        "sha256": "ae736b2b7822a821e76f7176114b98270387b6293a129b5af2af3d5d0a3cdfe7",
+        "bytes": 1549477,
+        "created_at": "2026-12-01 12:00:25"
+      }
+    ]
+  },
+  "peak_gpu_card_mb": 2074.8,
+  "finished_at": "2026-12-01 12:00:25",
+  "summary": {
+    "count": 18,
+    "avg_psnr_final": 29.9079,
+    "avg_psnr_noisy": 20.9762,
+    "avg_ssim_final": 0.8231,
+    "avg_time_s": 23.63,
+    "total_time_s": 425.4,
+    "avg_steps": 1500.0,
+    "early_stopped_count": 0,
+    "peak_mem_mb": 181.0,
+    "params": 126195,
+    "arch_variant": "baseline",
+    "arch_label": "A · 原始 CNN（7×3×3 + 1×1，48 通道）",
+    "receptive_field": 15,
+    "images_total": 18
+  }
+}

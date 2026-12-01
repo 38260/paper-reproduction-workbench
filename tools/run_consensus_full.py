@@ -80,6 +80,8 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0, help="只跑前 N 张（0=全部）")
     ap.add_argument("--level", type=int, default=25, help="高斯噪声强度 σ")
     ap.add_argument("--out", default=str(PAPER / "reports" / "_consensus_full"))
+    ap.add_argument("--data", default=str(PAPER / "datasets" / "kodak24"),
+                    help="数据集目录（需含 *.png），默认 kodak24")
     ap.add_argument("--reuse", action="store_true", help="复用已完成的 run")
     args = ap.parse_args()
 
@@ -88,7 +90,7 @@ def main() -> int:
     seeds = [int(s) for s in args.seeds.split(",")]
 
     cfg0 = json.loads((SRC / "config.json").read_text(encoding="utf-8"))
-    data_dir = (PAPER / "datasets" / "kodak24").resolve()
+    data_dir = Path(args.data).resolve()
     names = sorted(p.name for p in data_dir.iterdir() if p.suffix.lower() == ".png")
     if args.limit:
         names = names[: args.limit]
@@ -136,7 +138,7 @@ def main() -> int:
         for seed in seeds:
             cfg = deepcopy(cfg0)
             cfg["experiment"]["seed"] = seed
-            cfg["experiment"]["name"] = f"consensus-full-r{seed}"
+            cfg["experiment"]["name"] = f"consensus-{data_dir.name}-r{seed}"
             cfg["experiment"]["purpose"] = "创新点 X：Kodak24 全量共识验证"
             cfg["dataset"]["path"] = str(data_dir)
             cfg["dataset"]["images"] = names
