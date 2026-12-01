@@ -10,69 +10,210 @@
     5678,
     6789
   ],
-  "old": {
-    "n_images": 6,
-    "images": [
-      "kodim01.png",
-      "kodim02.png",
-      "kodim03.png",
-      "kodim04.png",
-      "kodim05.png",
-      "kodim06.png"
-    ],
-    "baseline": 29.8063,
-    "consensus": 29.9797,
-    "cons_gain": 30.054,
-    "d_cons": 0.1735,
-    "d_cons_gain": 0.2477,
-    "positive_cons": 6,
-    "positive_gain": 6,
-    "worst_cons": 0.1208,
-    "worst_gain": 0.1558,
-    "per_image_d_gain": [
-      0.2295,
-      0.1558,
-      0.2097,
-      0.1839,
-      0.4684,
-      0.239
-    ]
+  "6images": {
+    "old": {
+      "n_images": 6,
+      "images": [
+        "kodim01.png",
+        "kodim02.png",
+        "kodim03.png",
+        "kodim04.png",
+        "kodim05.png",
+        "kodim06.png"
+      ],
+      "baseline": 29.8063,
+      "consensus": 29.9797,
+      "cons_gain": 30.054,
+      "d_cons": 0.1735,
+      "d_cons_gain": 0.2477,
+      "positive_cons": 6,
+      "positive_gain": 6,
+      "worst_cons": 0.1208,
+      "worst_gain": 0.1558,
+      "per_image_d_gain": [
+        0.2295,
+        0.1558,
+        0.2097,
+        0.1839,
+        0.4684,
+        0.239
+      ]
+    },
+    "new": {
+      "n_images": 6,
+      "images": [
+        "kodim01.png",
+        "kodim02.png",
+        "kodim03.png",
+        "kodim04.png",
+        "kodim05.png",
+        "kodim06.png"
+      ],
+      "baseline": 29.8137,
+      "consensus": 29.9968,
+      "cons_gain": 30.0699,
+      "d_cons": 0.1831,
+      "d_cons_gain": 0.2563,
+      "positive_cons": 6,
+      "positive_gain": 6,
+      "worst_cons": 0.1166,
+      "worst_gain": 0.1544,
+      "per_image_d_gain": [
+        0.2264,
+        0.1544,
+        0.225,
+        0.1751,
+        0.517,
+        0.2396
+      ]
+    },
+    "delta_of_delta": {
+      "d_cons": 0.0096,
+      "d_cons_gain": 0.0086
+    },
+    "relative_shift_pct": {
+      "d_cons": 5.5,
+      "d_cons_gain": 3.5
+    },
+    "verdict": "复现成功：增益方向、量级与主实验一致，且全部图片为正"
   },
-  "new": {
-    "n_images": 6,
-    "images": [
-      "kodim01.png",
-      "kodim02.png",
-      "kodim03.png",
-      "kodim04.png",
-      "kodim05.png",
-      "kodim06.png"
-    ],
-    "baseline": 29.8137,
-    "consensus": 29.9968,
-    "cons_gain": 30.0699,
-    "d_cons": 0.1831,
-    "d_cons_gain": 0.2563,
-    "positive_cons": 6,
-    "positive_gain": 6,
-    "worst_cons": 0.1166,
-    "worst_gain": 0.1544,
-    "per_image_d_gain": [
-      0.2264,
-      0.1544,
-      0.225,
-      0.1751,
-      0.517,
-      0.2396
-    ]
-  },
-  "delta_of_delta": {
-    "d_cons": 0.0096,
-    "d_cons_gain": 0.0086
-  },
-  "relative_shift_pct": {
-    "d_cons": 5.5,
-    "d_cons_gain": 3.5
-  },
-  "verdict": "复现成功：新种子的增益方向、量级与旧种子一致"
+  "24images": {
+    "old": {
+      "n_images": 24,
+      "images": [
+        "kodim01.png",
+        "kodim02.png",
+        "kodim03.png",
+        "kodim04.png",
+        "kodim05.png",
+        "kodim06.png",
+        "kodim07.png",
+        "kodim08.png",
+        "kodim09.png",
+        "kodim10.png",
+        "kodim11.png",
+        "kodim12.png",
+        "kodim13.png",
+        "kodim14.png",
+        "kodim15.png",
+        "kodim16.png",
+        "kodim17.png",
+        "kodim18.png",
+        "kodim19.png",
+        "kodim20.png",
+        "kodim21.png",
+        "kodim22.png",
+        "kodim23.png",
+        "kodim24.png"
+      ],
+      "baseline": 29.7843,
+      "consensus": 29.9667,
+      "cons_gain": 30.0396,
+      "d_cons": 0.1825,
+      "d_cons_gain": 0.2553,
+      "positive_cons": 24,
+      "positive_gain": 24,
+      "worst_cons": 0.0939,
+      "worst_gain": 0.1558,
+      "per_image_d_gain": [
+        0.2295,
+        0.1558,
+        0.2097,
+        0.1839,
+        0.4684,
+        0.239,
+        0.2805,
+        0.424,
+        0.179,
+        0.2105,
+        0.3537,
+        0.1912,
+        0.2373,
+        0.269,
+        0.1869,
+        0.2306,
+        0.1614,
+        0.468,
+        0.1943,
+        0.2322,
+        0.2834,
+        0.2292,
+        0.2126,
+        0.2973
+      ]
+    },
+    "new": {
+      "n_images": 24,
+      "images": [
+        "kodim01.png",
+        "kodim02.png",
+        "kodim03.png",
+        "kodim04.png",
+        "kodim05.png",
+        "kodim06.png",
+        "kodim07.png",
+        "kodim08.png",
+        "kodim09.png",
+        "kodim10.png",
+        "kodim11.png",
+        "kodim12.png",
+        "kodim13.png",
+        "kodim14.png",
+        "kodim15.png",
+        "kodim16.png",
+        "kodim17.png",
+        "kodim18.png",
+        "kodim19.png",
+        "kodim20.png",
+        "kodim21.png",
+        "kodim22.png",
+        "kodim23.png",
+        "kodim24.png"
+      ],
+      "baseline": 29.7946,
+      "consensus": 29.9788,
+      "cons_gain": 30.0507,
+      "d_cons": 0.1842,
+      "d_cons_gain": 0.2561,
+      "positive_cons": 24,
+      "positive_gain": 24,
+      "worst_cons": 0.0993,
+      "worst_gain": 0.1344,
+      "per_image_d_gain": [
+        0.2264,
+        0.1544,
+        0.225,
+        0.1751,
+        0.517,
+        0.2396,
+        0.2945,
+        0.3971,
+        0.1922,
+        0.1344,
+        0.3578,
+        0.201,
+        0.2654,
+        0.287,
+        0.191,
+        0.1887,
+        0.1455,
+        0.5173,
+        0.2174,
+        0.2022,
+        0.2517,
+        0.2298,
+        0.2332,
+        0.3034
+      ]
+    },
+    "delta_of_delta": {
+      "d_cons": 0.0017,
+      "d_cons_gain": 0.0008
+    },
+    "relative_shift_pct": {
+      "d_cons": 0.9,
+      "d_cons_gain": 0.3
+    },
+    "verdict": "复现成功：增益方向、量级与主实验一致，且全部图片为正"
+  }
 }

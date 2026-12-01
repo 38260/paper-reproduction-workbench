@@ -117,12 +117,18 @@ def main() -> int:
     print(f"[full] 固定噪声实例就绪（{len(noises)} 张，缓存 {cache}）", flush=True)
 
     orig = up_utils.add_noise
-    cur = {"i": 0}
+    # 噪声实例按「图片名」绑定，而不是按调用顺序。
+    # 原因：resume 时引擎会跳过已完成图片、不调用 add_noise，若用递增计数器就会整体错位
+    # （曾导致 kodim09 拿到 kodim01 的 noisy 图，PSNR 从 29.8 掉到 17.2）。
+    cur = {"queue": [], "pos": 0}
 
     def fixed(img, t, lv):  # noqa: ANN001
-        i = cur["i"]
-        cur["i"] += 1
-        return noises[i].to(img.device, img.dtype)
+        if cur["pos"] >= len(cur["queue"]):
+            raise RuntimeError(
+                f"add_noise 调用次数超出预期队列（{cur['pos']}/{len(cur['queue'])}）")
+        k = cur["queue"][cur["pos"]]
+        cur["pos"] += 1
+        return noises[k].to(img.device, img.dtype)
 
     up_utils.add_noise = fixed
     runs: list[Path] = []
@@ -154,7 +160,13 @@ def main() -> int:
                 print(f"[full] 复用 run seed={seed}", flush=True)
                 runs.append(exp)
                 continue
-            cur["i"] = 0
+            # 队列 = 本次实际会训练到的图片对应的噪声索引（跳过已完成的，保持一一对应）
+            already = set()
+            if st.exists():
+                already = set(
+                    json.loads(st.read_text(encoding="utf-8")).get("completed_images") or [])
+            cur["queue"] = [k for k, nm in enumerate(names) if nm not in already]
+            cur["pos"] = 0
             print(f"\n[full] ===== run seed={seed} =====", flush=True)
             t0 = time.time()
             status = ExperimentRunner(cfg, exp, resume=False).run()

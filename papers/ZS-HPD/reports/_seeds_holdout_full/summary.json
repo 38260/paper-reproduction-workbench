@@ -1,0 +1,19 @@
+{
+  "images": 24,
+  "noise_level": 25,
+  "seeds": [
+    4567,
+    5678,
+    6789
+  ],
+  "gain": 1.05,
+  "baseline": 29.7946,
+  "consensus": 29.9788,
+  "cons_gain": 30.0507,
+  "d_cons": 0.1842,
+  "d_cons_gain": 0.2561,
+  "positive_cons": 24,
+  "positive_cons_gain": 24,
+  "worst_cons": 0.0993,
+  "worst_cons_gain": 0.1344
+}
