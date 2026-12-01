@@ -1,0 +1,194 @@
+{
+  "note": "全部基于 _consensus_full 已有输出，未重新训练；口径 = 8bit PNG，CenterCrop 256。",
+  "levels": {
+    "A_single": 29.7843,
+    "B_single_plus_gain": 29.8406,
+    "C_consensus": 29.9667,
+    "D_consensus_plus_gain": 30.0396
+  },
+  "contributions": {
+    "average_3runs": 0.1825,
+    "gain_on_single": 0.0564,
+    "gain_on_consensus": 0.0728,
+    "interaction": 0.0165
+  },
+  "share_of_total": {
+    "average_pct": 71.5,
+    "gain_pct": 28.5
+  },
+  "positive_counts": {
+    "consensus": "24/24",
+    "single_plus_gain": "21/24",
+    "consensus_plus_gain": "21/24"
+  },
+  "per_image": [
+    {
+      "img": "kodim01.png",
+      "A_single": 27.519,
+      "B_single_gain": 27.6143,
+      "C_cons": 27.6407,
+      "D_cons_gain": 27.7485
+    },
+    {
+      "img": "kodim02.png",
+      "A_single": 31.2175,
+      "B_single_gain": 31.2297,
+      "C_cons": 31.3515,
+      "D_cons_gain": 31.3733
+    },
+    {
+      "img": "kodim03.png",
+      "A_single": 31.7297,
+      "B_single_gain": 31.7733,
+      "C_cons": 31.8846,
+      "D_cons_gain": 31.9393
+    },
+    {
+      "img": "kodim04.png",
+      "A_single": 33.6416,
+      "B_single_gain": 33.6005,
+      "C_cons": 33.8559,
+      "D_cons_gain": 33.8255
+    },
+    {
+      "img": "kodim05.png",
+      "A_single": 27.2706,
+      "B_single_gain": 27.407,
+      "C_cons": 27.5657,
+      "D_cons_gain": 27.739
+    },
+    {
+      "img": "kodim06.png",
+      "A_single": 27.4593,
+      "B_single_gain": 27.5648,
+      "C_cons": 27.58,
+      "D_cons_gain": 27.6983
+    },
+    {
+      "img": "kodim07.png",
+      "A_single": 30.5199,
+      "B_single_gain": 30.5665,
+      "C_cons": 30.7345,
+      "D_cons_gain": 30.8004
+    },
+    {
+      "img": "kodim08.png",
+      "A_single": 28.3287,
+      "B_single_gain": 28.4236,
+      "C_cons": 28.6264,
+      "D_cons_gain": 28.7526
+    },
+    {
+      "img": "kodim09.png",
+      "A_single": 33.1314,
+      "B_single_gain": 33.0872,
+      "C_cons": 33.3419,
+      "D_cons_gain": 33.3104
+    },
+    {
+      "img": "kodim10.png",
+      "A_single": 33.8424,
+      "B_single_gain": 33.7891,
+      "C_cons": 34.0917,
+      "D_cons_gain": 34.0529
+    },
+    {
+      "img": "kodim11.png",
+      "A_single": 26.9778,
+      "B_single_gain": 27.0946,
+      "C_cons": 27.1902,
+      "D_cons_gain": 27.3315
+    },
+    {
+      "img": "kodim12.png",
+      "A_single": 30.8533,
+      "B_single_gain": 30.8946,
+      "C_cons": 30.9932,
+      "D_cons_gain": 31.0445
+    },
+    {
+      "img": "kodim13.png",
+      "A_single": 25.1156,
+      "B_single_gain": 25.2476,
+      "C_cons": 25.2095,
+      "D_cons_gain": 25.3529
+    },
+    {
+      "img": "kodim14.png",
+      "A_single": 28.2366,
+      "B_single_gain": 28.3209,
+      "C_cons": 28.4046,
+      "D_cons_gain": 28.5056
+    },
+    {
+      "img": "kodim15.png",
+      "A_single": 30.1737,
+      "B_single_gain": 30.2036,
+      "C_cons": 30.3203,
+      "D_cons_gain": 30.3606
+    },
+    {
+      "img": "kodim16.png",
+      "A_single": 30.5095,
+      "B_single_gain": 30.5703,
+      "C_cons": 30.665,
+      "D_cons_gain": 30.7401
+    },
+    {
+      "img": "kodim17.png",
+      "A_single": 31.5123,
+      "B_single_gain": 31.5159,
+      "C_cons": 31.659,
+      "D_cons_gain": 31.6737
+    },
+    {
+      "img": "kodim18.png",
+      "A_single": 27.4559,
+      "B_single_gain": 27.5721,
+      "C_cons": 27.7722,
+      "D_cons_gain": 27.9239
+    },
+    {
+      "img": "kodim19.png",
+      "A_single": 29.9721,
+      "B_single_gain": 30.0204,
+      "C_cons": 30.106,
+      "D_cons_gain": 30.1664
+    },
+    {
+      "img": "kodim20.png",
+      "A_single": 28.8523,
+      "B_single_gain": 28.944,
+      "C_cons": 28.9801,
+      "D_cons_gain": 29.0845
+    },
+    {
+      "img": "kodim21.png",
+      "A_single": 28.3087,
+      "B_single_gain": 28.4255,
+      "C_cons": 28.4583,
+      "D_cons_gain": 28.5921
+    },
+    {
+      "img": "kodim22.png",
+      "A_single": 29.0392,
+      "B_single_gain": 29.0976,
+      "C_cons": 29.1955,
+      "D_cons_gain": 29.2684
+    },
+    {
+      "img": "kodim23.png",
+      "A_single": 32.1708,
+      "B_single_gain": 32.1884,
+      "C_cons": 32.3526,
+      "D_cons_gain": 32.3834
+    },
+    {
+      "img": "kodim24.png",
+      "A_single": 30.9842,
+      "B_single_gain": 31.0236,
+      "C_cons": 31.2215,
+      "D_cons_gain": 31.2815
+    }
+  ]
+}
